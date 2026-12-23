@@ -342,7 +342,7 @@ namespace OutSystemsDynatrace.Connector.UnitTests
             Assert.False(res.Success);
             Assert.Contains("logs: ok", res.Message);
             Assert.Contains("traces: 403", res.Message);
-            Assert.Contains("openTelemetryTrace.ingest", res.Message);
+            Assert.Contains("openpipeline:traces:ingest", res.Message);
             Assert.Contains("metrics: 401", res.Message);
         }
 

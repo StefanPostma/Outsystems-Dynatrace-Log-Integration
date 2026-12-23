@@ -94,5 +94,28 @@ namespace OutSystemsDynatrace.Connector.UnitTests
                 Assert.Equal(0, response.PartialSuccess?.RejectedDataPoints ?? 0);
             }
         }
+
+        [Fact]
+        public void Public_actions_send_and_test_connection_against_dynatrace()
+        {
+            var (endpoint, token, runId) = Config();
+            var sut = new DynatraceConnector();
+            var now = DateTime.UtcNow;
+            var tc = sut.NewTraceContext(true);
+            var attrs = new[] { new TelemetryAttribute { Key = "test.run.id", Value = runId }, new TelemetryAttribute { Key = "password", Value = "hunter2" } };
+            var resource = new ResourceInfo { ServiceName = "odc-connector-smoketest", DeploymentEnvironment = "test" };
+
+            var test = sut.TestConnection(endpoint, token);
+            Assert.True(test.Success, test.Message);
+            var logs = sut.SendLogs(endpoint, token, resource, new[] { new LogEntry { Timestamp = now, Severity = "Warning", Body = "public action log", TraceId = tc.TraceId, SpanId = tc.SpanId, Attributes = attrs } });
+            Assert.True(logs.Success, logs.Message);
+            var spans = sut.SendSpans(endpoint, token, resource, new[] { new SpanEntry { TraceId = tc.TraceId, SpanId = tc.SpanId, Name = "public action span", Kind = "server", StartTime = now.AddMilliseconds(-50), EndTime = now, StatusCode = "ok", Attributes = attrs } });
+            Assert.True(spans.Success, spans.Message);
+            var metrics = sut.SendMetrics(endpoint, token, resource, new[] { new MetricPoint { Name = "odc.connector.smoketest.public", Kind = "gauge", Value = 7, Time = now, Attributes = attrs } });
+            Assert.True(metrics.Success, metrics.Message);
+            var bad = sut.TestConnection(endpoint, "dt0s16.INVALID.INVALID");
+            Assert.False(bad.Success);
+            Assert.DoesNotContain("INVALID.INVALID", bad.Message);
+        }
     }
 }

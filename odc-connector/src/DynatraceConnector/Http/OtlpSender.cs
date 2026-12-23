@@ -58,7 +58,7 @@ namespace OutSystemsDynatrace.Connector.Http
 
         private static string Path(Signal s) => s switch { Signal.Logs => "/v1/logs", Signal.Traces => "/v1/traces", _ => "/v1/metrics" };
         private static string Noun(Signal s) => s switch { Signal.Logs => "logs", Signal.Traces => "spans", _ => "metric points" };
-        private static string Scope(Signal s) => s switch { Signal.Logs => "logs.ingest", Signal.Traces => "openTelemetryTrace.ingest", _ => "metrics.ingest" };
+        private static string Scope(Signal s) => s switch { Signal.Logs => "openpipeline:logs:ingest", Signal.Traces => "openpipeline:traces:ingest", _ => "openpipeline:metrics:ingest" };
 
         // ---------- validation ----------
 
@@ -66,7 +66,7 @@ namespace OutSystemsDynatrace.Connector.Http
         {
             baseUrl = string.Empty; cleanToken = string.Empty; error = string.Empty;
             if (string.IsNullOrWhiteSpace(endpoint)) { error = "Endpoint is empty. Use https://<environment-id>.live.dynatrace.com/api/v2/otlp."; return false; }
-            if (string.IsNullOrWhiteSpace(token)) { error = "Token is empty. Create an access token with the logs.ingest, openTelemetryTrace.ingest and metrics.ingest scopes."; return false; }
+            if (string.IsNullOrWhiteSpace(token)) { error = "Token is empty. Create a platform token with the openpipeline:logs:ingest, openpipeline:traces:ingest and openpipeline:metrics:ingest scopes."; return false; }
             var t = token.Trim();
             if (t.Any(c => char.IsWhiteSpace(c) || char.IsControl(c))) { error = "Token is malformed (contains whitespace or control characters)."; return false; }
             if (!Uri.TryCreate(endpoint.Trim(), UriKind.Absolute, out var uri) || string.IsNullOrEmpty(uri.Host)) { error = "Endpoint is not a valid absolute URL."; return false; }
