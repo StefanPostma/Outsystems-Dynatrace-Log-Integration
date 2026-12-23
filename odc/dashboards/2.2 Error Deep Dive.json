@@ -1,0 +1,107 @@
+{
+  "version": 11,
+  "variables": [
+    {
+      "key": "Service",
+      "type": "query",
+      "multiple": true,
+      "input": "fetch spans, from:now()-30d\n| filter span.kind == \"server\" and isNotNull(telemetry.sdk.name)\n| summarize c = count(), by: {service.name}\n| fields service.name\n| sort service.name asc"
+    },
+    {
+      "key": "TraceId",
+      "type": "query",
+      "multiple": true,
+      "input": "fetch logs, from:now()-30d\n| filter loglevel == \"ERROR\" and isNotNull(trace_id) and isNotNull(telemetry.sdk.name)\n| summarize last_seen = max(timestamp), by: {trace_id}\n| sort last_seen desc\n| fields trace_id\n| limit 200"
+    }
+  ],
+  "tiles": {
+    "0": {
+      "type": "markdown",
+      "title": "",
+      "content": "# 2.2 Error Deep Dive (ODC)\nEverything the connector recorded for one trace: the server span and all logs written during it. Open it from any table with a `trace_id` (right-click, then *Open trace deep dive*), or pick a trace above."
+    },
+    "1": {
+      "type": "data",
+      "title": "Server spans of the trace",
+      "query": "fetch spans, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(toString(trace.id), $TraceId)\n| sort start_time asc\n| fields start_time, service = service.name, action = span.name, duration_ms = toDouble(duration) / 1000000, failed = request.is_failed, status = transaction.status, span.id, span.kind",
+      "visualization": "table",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {}
+    },
+    "2": {
+      "type": "data",
+      "title": "Logs of the trace",
+      "query": "fetch logs, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(trace_id, $TraceId)\n| sort timestamp asc\n| fields timestamp, loglevel, operation = operation.name, content, span_id",
+      "visualization": "table",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {}
+    },
+    "3": {
+      "type": "data",
+      "title": "Browser requests around this trace",
+      "query": "fetch spans, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(toString(trace.id), $TraceId)\n| fields trace_start = start_time, action = span.name, service = service.name\n| join [ fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n    | filter characteristics.has_request == true and http.request.method == \"POST\" and contains(url.path, \"/Action\")\n    | fieldsAdd action = substring(arrayLast(splitString(url.path, \"/\")), from: 6)\n    | fields rum_time = start_time, action, dt.rum.session.id, frontend = frontend.name\n  ], kind: inner, on: {action}, fields: {rum_time, dt.rum.session.id, frontend}\n| fieldsAdd gap_s = abs(toDouble(rum_time - trace_start)) / 1000000000\n| filter gap_s <= 3\n| sort gap_s asc\n| fields rum_time, action, gap_s, service, frontend, dt.rum.session.id",
+      "visualization": "table",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {},
+      "customLinkSettings": {
+        "version": 1,
+        "customLinks": [
+          {
+            "name": "Open user session",
+            "icon": "LinkIcon",
+            "urlPattern": "/ui/intent/dynatrace.users.sessions/session-details-from-event#{\"dt.rum.session.id\":\"{{dt.rum.session.id}}\"}"
+          },
+          {
+            "name": "Open session dashboard",
+            "icon": "LinkIcon",
+            "urlPattern": "/ui/apps/dynatrace.dashboards/dashboard/odc-odc-3-1-session-detail#vfilter_Frontend={{frontend}}&vfilter_SessionId={{dt.rum.session.id}}&vfilter_Service={{service}}&from={{$dt_timeframe_from}}&to={{$dt_timeframe_to}}"
+          }
+        ]
+      }
+    }
+  },
+  "layouts": {
+    "0": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 2
+    },
+    "1": {
+      "x": 0,
+      "y": 2,
+      "w": 24,
+      "h": 5
+    },
+    "2": {
+      "x": 0,
+      "y": 7,
+      "w": 24,
+      "h": 7
+    },
+    "3": {
+      "x": 0,
+      "y": 14,
+      "w": 24,
+      "h": 5
+    }
+  }
+}

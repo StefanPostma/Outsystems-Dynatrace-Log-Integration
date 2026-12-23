@@ -286,6 +286,96 @@
       "sha256": "db16fd0291908baae1b6dfad10086c0577b69aa598ad1a631dcfe5431841ba89",
       "tiles": 3,
       "variables": []
+    },
+    {
+      "id": "odc-1-0-service-overview",
+      "name": "1.0 Service Overview",
+      "track": "odc",
+      "platform": "odc",
+      "path": "odc/dashboards/1.0 Service Overview.json",
+      "sha256": "26a7b52260ac63e068d92678fd54dc138c41bf6a0fb4c05a2ed6720afd852f77",
+      "tiles": 10,
+      "variables": [
+        "Service"
+      ]
+    },
+    {
+      "id": "odc-1-1-action-details",
+      "name": "1.1 Action Details",
+      "track": "odc",
+      "platform": "odc",
+      "path": "odc/dashboards/1.1 Action Details.json",
+      "sha256": "5d1e11eac28262c5ed2c6e1a28ffed0b703f29aa7f725068aeb6286cc9ef3be2",
+      "tiles": 9,
+      "variables": [
+        "Service",
+        "Action"
+      ]
+    },
+    {
+      "id": "odc-2-0-logs-and-errors",
+      "name": "2.0 Logs and Errors",
+      "track": "odc",
+      "platform": "odc",
+      "path": "odc/dashboards/2.0 Logs and Errors.json",
+      "sha256": "567bbee65c041dccf2f47a0f757e7b4cdc51de45c20d58c88b7f923b99d62f1e",
+      "tiles": 11,
+      "variables": [
+        "Service"
+      ]
+    },
+    {
+      "id": "odc-2-1-error-raw-data",
+      "name": "2.1 Error Raw Data",
+      "track": "odc",
+      "platform": "odc",
+      "path": "odc/dashboards/2.1 Error Raw Data.json",
+      "sha256": "e72262827a59113c26b08d93e80bc0298e0604ddae4559d88e58c2827f297a4a",
+      "tiles": 4,
+      "variables": [
+        "Service",
+        "ErrorMessage"
+      ]
+    },
+    {
+      "id": "odc-2-2-error-deep-dive",
+      "name": "2.2 Error Deep Dive",
+      "track": "odc",
+      "platform": "odc",
+      "path": "odc/dashboards/2.2 Error Deep Dive.json",
+      "sha256": "fc0d0b45d58cc03e681da1b0f78f8a5ec2f39545353d6c62dd3ebb53417f942d",
+      "tiles": 4,
+      "variables": [
+        "Service",
+        "TraceId"
+      ]
+    },
+    {
+      "id": "odc-3-0-frontend-and-correlation",
+      "name": "3.0 Frontend and Correlation",
+      "track": "odc",
+      "platform": "odc",
+      "path": "odc/dashboards/3.0 Frontend and Correlation.json",
+      "sha256": "1ae5e3eb44316001d306778d8123b33fe17f79cfb27de6ee840d759d1878afa0",
+      "tiles": 10,
+      "variables": [
+        "Service",
+        "Frontend"
+      ]
+    },
+    {
+      "id": "odc-3-1-session-detail",
+      "name": "3.1 Session Detail",
+      "track": "odc",
+      "platform": "odc",
+      "path": "odc/dashboards/3.1 Session Detail.json",
+      "sha256": "847d3db035390ebe49b0c6da69f35a9de73e261cee19efa84abeffc648a20068",
+      "tiles": 9,
+      "variables": [
+        "Frontend",
+        "SessionId",
+        "Service"
+      ]
     }
   ]
 }

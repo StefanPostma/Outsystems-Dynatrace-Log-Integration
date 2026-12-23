@@ -70,6 +70,9 @@ Lists importable dashboards. `gitRef` empty or `latest` means the newest release
 ### PreviewDashboard(gitRef, dashboardId) : DashboardPreview
 Fetches the dashboard, verifies its SHA-256 against the catalog and returns the tile count and **every DQL query**. Changes nothing. Always show this to the person who will confirm the import.
 
+### Bundled ODC dashboards
+The catalog includes seven dashboards in the `odc` track, built for the fields this connector sends: 1.0 Service Overview, 1.1 Action Details, 2.0 Logs and Errors, 2.1 Error Raw Data, 2.2 Error Deep Dive, 3.0 Frontend and Correlation, 3.1 Session Detail. Import all seven so the drill-down links work (right-click a table cell and use the link entries). Pick your service and frontend in the variables at the top.
+
 ### ImportDashboard(platformUrl, token, gitRef, dashboardId) : ImportResult
 Imports through the Dynatrace Document API after verifying the checksum. `Action` is `created`, `updated` (same dashboard imported before) or `none`. Needs the dashboard token, not the ingest token.
 Example: `platformUrl = "https://abc12345.apps.dynatrace.com"`, `gitRef = ""` (latest release), `dashboardId = <CatalogEntry.Id>`.

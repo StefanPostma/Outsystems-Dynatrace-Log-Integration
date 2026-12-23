@@ -18,11 +18,12 @@ ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "dashboards" / "catalog.json"
 REPOSITORY = "StefanPostma/Outsystems-Dynatrace-Log-Integration"
 
-# (directory, track, platform). Dashboards in "shared" that do not read OutSystems log fields are platform "any".
+# (directory, track, platform). The "odc" track reads the OTLP data the ODC connector sends. Dashboards in "shared" that do not read OutSystems log fields are platform "any".
 TRACKS = [
     ("log-streaming/dashboards", "log-streaming", "outsystems11"),
     ("logstash/dashboards", "logstash", "outsystems11"),
     ("shared/dashboards", "shared", "outsystems11"),
+    ("odc/dashboards", "odc", "odc"),
 ]
 PLATFORM_OVERRIDES = {"shared/dashboards/4.0 RUM Overview.json": "any"}
 

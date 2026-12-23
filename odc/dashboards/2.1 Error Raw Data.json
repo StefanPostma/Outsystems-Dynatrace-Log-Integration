@@ -1,0 +1,109 @@
+{
+  "version": 11,
+  "variables": [
+    {
+      "key": "Service",
+      "type": "query",
+      "multiple": true,
+      "input": "fetch spans, from:now()-30d\n| filter span.kind == \"server\" and isNotNull(telemetry.sdk.name)\n| summarize c = count(), by: {service.name}\n| fields service.name\n| sort service.name asc"
+    },
+    {
+      "key": "ErrorMessage",
+      "type": "query",
+      "multiple": true,
+      "input": "fetch logs, from:now()-30d\n| filter loglevel == \"ERROR\" and isNotNull(telemetry.sdk.name)\n| summarize c = count(), by: {content}\n| sort c desc\n| fields content\n| limit 200"
+    }
+  ],
+  "tiles": {
+    "0": {
+      "type": "markdown",
+      "title": "",
+      "content": "# 2.1 Error Raw Data (ODC)\nEvery log record for the selected error message, with all attributes. Open it from **2.0 Logs and Errors** (right-click a message, then *Open raw error data*)."
+    },
+    "1": {
+      "type": "data",
+      "title": "Occurrences",
+      "query": "fetch logs, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(service.name, $Service)\n| filter loglevel == \"ERROR\" and in(content, $ErrorMessage)\n| summarize occurrences = count()",
+      "visualization": "singleValue",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {},
+      "visualizationSettings": {
+        "singleValue": {
+          "showLabel": true,
+          "label": "Occurrences",
+          "autoscale": true
+        }
+      }
+    },
+    "2": {
+      "type": "data",
+      "title": "Occurrences over time",
+      "query": "fetch logs, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(service.name, $Service)\n| filter loglevel == \"ERROR\" and in(content, $ErrorMessage)\n| makeTimeseries occurrences = count(), by: {operation.name}",
+      "visualization": "barChart",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {}
+    },
+    "3": {
+      "type": "data",
+      "title": "Raw error records",
+      "query": "fetch logs, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(service.name, $Service)\n| filter loglevel == \"ERROR\" and in(content, $ErrorMessage)\n| sort timestamp desc\n| limit 200",
+      "visualization": "table",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {},
+      "customLinkSettings": {
+        "version": 1,
+        "customLinks": [
+          {
+            "name": "Open trace deep dive",
+            "icon": "LinkIcon",
+            "urlPattern": "/ui/apps/dynatrace.dashboards/dashboard/odc-odc-2-2-error-deep-dive#vfilter_Service={{service.name}}&vfilter_TraceId={{trace_id}}&from={{$dt_timeframe_from}}&to={{$dt_timeframe_to}}"
+          }
+        ]
+      }
+    }
+  },
+  "layouts": {
+    "0": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 2
+    },
+    "1": {
+      "x": 0,
+      "y": 2,
+      "w": 8,
+      "h": 3
+    },
+    "2": {
+      "x": 8,
+      "y": 2,
+      "w": 16,
+      "h": 3
+    },
+    "3": {
+      "x": 0,
+      "y": 5,
+      "w": 24,
+      "h": 12
+    }
+  }
+}

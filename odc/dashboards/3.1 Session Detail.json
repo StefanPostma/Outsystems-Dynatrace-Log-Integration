@@ -1,0 +1,236 @@
+{
+  "version": 11,
+  "variables": [
+    {
+      "key": "Frontend",
+      "type": "query",
+      "multiple": true,
+      "input": "fetch user.events, from:now()-30d\n| summarize c = count(), by: {frontend.name}\n| fields frontend.name\n| sort frontend.name asc"
+    },
+    {
+      "key": "SessionId",
+      "type": "query",
+      "multiple": true,
+      "input": "fetch user.events, from:now()-30d\n| filter isNotNull(dt.rum.session.id)\n| summarize last_seen = max(start_time), by: {dt.rum.session.id}\n| sort last_seen desc\n| fields dt.rum.session.id\n| limit 200"
+    },
+    {
+      "key": "Service",
+      "type": "query",
+      "multiple": true,
+      "input": "fetch spans, from:now()-30d\n| filter span.kind == \"server\" and isNotNull(telemetry.sdk.name)\n| summarize c = count(), by: {service.name}\n| fields service.name\n| sort service.name asc"
+    }
+  ],
+  "tiles": {
+    "0": {
+      "type": "markdown",
+      "title": "",
+      "content": "# 3.1 Session Detail (ODC)\nOne browser session: its requests, errors and the server spans they called. Open it from **3.0 Frontend and Correlation** (right-click a session id, then *Open session dashboard*). Use *Open user session* for the replay."
+    },
+    "1": {
+      "type": "data",
+      "title": "Browser requests",
+      "query": "fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(frontend.name, $Frontend) and in(dt.rum.session.id, $SessionId)\n| filter characteristics.has_request == true\n| summarize requests = count()",
+      "visualization": "singleValue",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {},
+      "visualizationSettings": {
+        "singleValue": {
+          "showLabel": true,
+          "label": "Requests",
+          "autoscale": true
+        }
+      }
+    },
+    "2": {
+      "type": "data",
+      "title": "Server action calls",
+      "query": "fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(frontend.name, $Frontend) and in(dt.rum.session.id, $SessionId)\n| filter characteristics.has_request == true and http.request.method == \"POST\" and contains(url.path, \"/Action\")\n| summarize calls = count()",
+      "visualization": "singleValue",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {},
+      "visualizationSettings": {
+        "singleValue": {
+          "showLabel": true,
+          "label": "Action calls",
+          "autoscale": true
+        }
+      }
+    },
+    "3": {
+      "type": "data",
+      "title": "JavaScript errors",
+      "query": "fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(frontend.name, $Frontend) and in(dt.rum.session.id, $SessionId)\n| filter error.type == \"exception\"\n| summarize errors = count()",
+      "visualization": "singleValue",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {},
+      "visualizationSettings": {
+        "singleValue": {
+          "showLabel": true,
+          "label": "JS errors",
+          "autoscale": true
+        }
+      }
+    },
+    "4": {
+      "type": "data",
+      "title": "Session length (s)",
+      "query": "fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(frontend.name, $Frontend) and in(dt.rum.session.id, $SessionId)\n| summarize first = min(start_time), last = max(start_time)\n| fieldsAdd seconds = round(toDouble(last - first) / 1000000000, decimals: 0)\n| fields seconds",
+      "visualization": "singleValue",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {},
+      "visualizationSettings": {
+        "singleValue": {
+          "showLabel": true,
+          "label": "Seconds",
+          "autoscale": true
+        }
+      }
+    },
+    "5": {
+      "type": "data",
+      "title": "Server action calls in this session",
+      "query": "fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(frontend.name, $Frontend) and in(dt.rum.session.id, $SessionId)\n| filter characteristics.has_request == true and http.request.method == \"POST\" and contains(url.path, \"/Action\")\n| fieldsAdd action = substring(arrayLast(splitString(url.path, \"/\")), from: 6)\n| fields rum_time = start_time, action, dt.rum.session.id, frontend = frontend.name\n| join [ fetch spans, from: $dt_timeframe_from, to: $dt_timeframe_to | filter in(service.name, $Service) and span.kind == \"server\"\n    | fields srv_time = start_time, action = span.name, srv_trace = trace.id, failed = request.is_failed, service = service.name\n  ], kind: inner, on: {action}, fields: {srv_time, srv_trace, failed, service}\n| fieldsAdd gap_s = abs(toDouble(rum_time - srv_time)) / 1000000000\n| filter gap_s <= 3\n| sort rum_time asc\n| fields rum_time, action, gap_s, failed, service, srv_trace",
+      "visualization": "table",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {},
+      "customLinkSettings": {
+        "version": 1,
+        "customLinks": [
+          {
+            "name": "Open trace deep dive",
+            "icon": "LinkIcon",
+            "urlPattern": "/ui/apps/dynatrace.dashboards/dashboard/odc-odc-2-2-error-deep-dive#vfilter_Service={{service}}&vfilter_TraceId={{srv_trace}}&from={{$dt_timeframe_from}}&to={{$dt_timeframe_to}}"
+          }
+        ]
+      }
+    },
+    "6": {
+      "type": "data",
+      "title": "JavaScript errors in this session",
+      "query": "fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(frontend.name, $Frontend) and in(dt.rum.session.id, $SessionId)\n| filter error.type == \"exception\"\n| sort start_time desc\n| fields start_time, message = exception.message, page = view.url.path, error.id",
+      "visualization": "table",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {}
+    },
+    "7": {
+      "type": "data",
+      "title": "Pages visited",
+      "query": "fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(frontend.name, $Frontend) and in(dt.rum.session.id, $SessionId)\n| filter isNotNull(view.url.path)\n| summarize events = count(), first_seen = min(start_time), by: {page = view.url.path}\n| sort first_seen asc",
+      "visualization": "table",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {}
+    },
+    "8": {
+      "type": "data",
+      "title": "All browser requests of the session",
+      "query": "fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(frontend.name, $Frontend) and in(dt.rum.session.id, $SessionId)\n| filter characteristics.has_request == true\n| sort start_time asc\n| limit 500\n| fields start_time, path = url.path, trace.id",
+      "visualization": "table",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {}
+    }
+  },
+  "layouts": {
+    "0": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 2
+    },
+    "1": {
+      "x": 0,
+      "y": 2,
+      "w": 6,
+      "h": 3
+    },
+    "2": {
+      "x": 6,
+      "y": 2,
+      "w": 6,
+      "h": 3
+    },
+    "3": {
+      "x": 12,
+      "y": 2,
+      "w": 6,
+      "h": 3
+    },
+    "4": {
+      "x": 18,
+      "y": 2,
+      "w": 6,
+      "h": 3
+    },
+    "5": {
+      "x": 0,
+      "y": 5,
+      "w": 24,
+      "h": 6
+    },
+    "6": {
+      "x": 0,
+      "y": 11,
+      "w": 12,
+      "h": 6
+    },
+    "7": {
+      "x": 12,
+      "y": 11,
+      "w": 12,
+      "h": 6
+    },
+    "8": {
+      "x": 0,
+      "y": 17,
+      "w": 24,
+      "h": 8
+    }
+  }
+}
