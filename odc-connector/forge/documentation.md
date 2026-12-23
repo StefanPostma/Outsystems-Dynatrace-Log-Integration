@@ -21,6 +21,17 @@ An ODC External Logic library with nine server actions. Your app builds simple s
 
 Pass the base URL without `/v1/logs`; the connector adds the signal path.
 
+The `.live.` form is the default for production tenants. Other tenant types use a different domain (for example a `.sprint.dynatracelabs.com` host); copy the host from your own Dynatrace URL, and use no trailing dot or slash. `TestConnection` returns 404 with a hint when the host is wrong.
+
+## Adding browser monitoring (RUM) with the least effort
+
+1. In Dynatrace, create a **Web** frontend with the **Agentless** method (Experience Vitals, New frontend) and copy the JavaScript tag's script URL.
+2. Load that script once per page, as early as possible. The simplest way in ODC is a small block placed once in the app's layout that adds a `<script src="..." crossorigin="anonymous">` element to `document.head` when a setting holds the URL (guard it so it is added only once).
+3. Single-page route changes, browser calls to the server and JavaScript errors are captured by the script without further code.
+4. Frontend and server traces are not linked by Dynatrace on ODC (no OneAgent). See the limitations page for the route-and-time join.
+
+The script URL is configuration, not a secret, but it identifies your tenant: keep it in an app setting, not in source control.
+
 ## Rules that apply to every action
 
 - All timestamps are read as **UTC**. Convert local times to UTC before calling; a value without a time zone is treated as UTC.
@@ -74,3 +85,7 @@ timeseries sum(orders.created), filter: test.run.id == "run-001"
 ```
 
 Data usually appears within a minute.
+
+## Publisher and support
+
+Published by Vinceste IT, https://vinceste.nl. Source code, issue tracker and the end-to-end test runbook: https://github.com/StefanPostma/Outsystems-Dynatrace-Log-Integration (folder `odc-connector/`). Not an official OutSystems or Dynatrace product.

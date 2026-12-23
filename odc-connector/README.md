@@ -5,8 +5,12 @@ OpenTelemetry, and (planned) imports the Dynatrace dashboards from this reposito
 Design and reasoning: [Documentation/ODC-Connector-Design.md](../Documentation/ODC-Connector-Design.md).
 
 > ODC external logic is a **Beta Feature** of OutSystems
-> ([terms](https://www.outsystems.com/legal/beta-features-agreement)). The library is built and tested
-> locally. It has not yet been installed in an ODC environment.
+> ([terms](https://www.outsystems.com/legal/beta-features-agreement)). The library is built, tested
+> locally, and has been installed and run in an ODC development environment (logs, spans and metrics
+> reach Dynatrace; browser RUM was validated with a demo app).
+
+Maintained by [Vinceste IT](https://vinceste.nl). Source and issues:
+[the repository](https://github.com/StefanPostma/Outsystems-Dynatrace-Log-Integration) (folder `odc-connector/`).
 
 ## Status
 
@@ -16,7 +20,7 @@ Design and reasoning: [Documentation/ODC-Connector-Design.md](../Documentation/O
 | `SendLogs`, `SendSpans`, `SendMetrics`, `TestConnection` | Done, unit tested, checked live against a Dynatrace test tenant |
 | `ListDashboardCatalog`, `PreviewDashboard`, `ImportDashboard` | Done, unit tested with fakes only. Not yet run against a live Document API or live GitHub |
 | Forge packaging (`tools/package.sh`), listing text in `forge/`, Console app spec in `console/` | Done |
-| Install and run inside ODC, outbound HTTPS check | Not started: see `INSTALL-AND-TEST.md` |
+| Install and run inside ODC, outbound HTTPS check | Done in a development environment; end-to-end runbook in `tests/e2e/RUM-TRACE-CORRELATION.md` |
 | Console app (Dynatrace credentials, dashboard import UI) | Spec only |
 
 Safety properties: the token is only sent to `*.dynatrace.com` and `*.dynatracelabs.com` hosts on the

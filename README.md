@@ -14,12 +14,17 @@ There are **two clearly separated ingestion tracks**, and both produce the **sam
 | **Managed by** | OutSystems platform (LifeTime) | You (self-hosted Logstash) |
 | **Field names** | OutSystems OTEL standard | Same OTEL standard — see the [field mapping](Documentation/OTEL-Field-Mapping.md) |
 
+### OutSystems Developer Cloud (ODC)
+
+For **ODC** (not OutSystems 11) there is a third, separate track: [`odc-connector/`](odc-connector/), an ODC External Logic library (C#) that sends logs, traces and metrics from your ODC apps to Dynatrace over OpenTelemetry, plus Dynatrace dashboard import and a RUM / trace-correlation test. It is manual instrumentation, not OneAgent-style automatic. Start with [`odc-connector/README.md`](odc-connector/README.md) and [`odc-connector/INSTALL-AND-TEST.md`](odc-connector/INSTALL-AND-TEST.md). The ODC connector is an ODC Forge component maintained by [Vinceste IT](https://vinceste.nl).
+
 > 📐 **The alignment contract:** [Documentation/OTEL-Field-Mapping.md](Documentation/OTEL-Field-Mapping.md) defines the canonical attribute names both tracks must emit. Change that file first, everything else follows it.
 
 ## Repository layout
 
 - **[`log-streaming/`](log-streaming/)** — setup guide + Dynatrace Gen3 dashboards for the native OutSystems 11 log streaming track, plus [derived-field options](log-streaming/request-metric/) (OpenPipeline rule or OTel Collector) for customers who need pre-ingest calculations
 - **[`logstash/`](logstash/)** — Logstash install guide, pipeline configurations (database + MonitorProbe), and the same aligned dashboards plus Logstash-only extras (BPT Processes)
+- **[`odc-connector/`](odc-connector/)** — ODC (OutSystems Developer Cloud) External Logic connector: source, tests, Forge listing texts, install guide and the end-to-end RUM / trace-correlation runbook
 - **[`shared/dashboards/`](shared/dashboards/)** — ingestion-independent dashboards (RUM Overview, demo landing page)
 - **[`Documentation/`](Documentation/)** — [field mapping](Documentation/OTEL-Field-Mapping.md), [RUM ↔ log correlation](Documentation/RUM-Log-Correlation.md), [how to access OutSystems monitoring data](Documentation/Access-Monitoring-Data.md), [monitoring data types](Documentation/Monitoring-Data.md), [dashboard screenshots](Documentation/images/)
 - **[`tools/demo-data/`](tools/demo-data/)** — generator that ingests synthetic OutSystems logs (canonical field names) into a Dynatrace tenant, to validate the dashboards without a live OutSystems environment
