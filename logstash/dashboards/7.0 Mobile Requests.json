@@ -1,0 +1,144 @@
+{
+  "version": 19,
+  "variables": [
+    {
+      "version": 2,
+      "key": "Application",
+      "type": "query",
+      "visible": true,
+      "editable": true,
+      "input": "fetch logs\n| filterOut outsystems.app.name == \"\"\n| sort outsystems.app.name asc\n| summarize collectDistinct(outsystems.app.name)",
+      "multiple": true
+    },
+    {
+      "version": 2,
+      "key": "Tenant",
+      "type": "query",
+      "visible": true,
+      "editable": true,
+      "input": "fetch logs\n| fieldsAdd strTenant=toString(outsystems.tenant.id)\n| sort strTenant asc\n| summarize collectDistinct(outsystems.tenant.id)",
+      "multiple": true
+    },
+    {
+      "version": 2,
+      "key": "Environment",
+      "type": "query",
+      "visible": true,
+      "editable": true,
+      "input": "fetch logs\n| fieldsAdd strTenant=toString(deployment.environment)\n| sort strTenant asc\n| summarize collectDistinct(deployment.environment)",
+      "multiple": true
+    }
+  ],
+  "tiles": {
+    "0": {
+      "title": "",
+      "type": "markdown",
+      "content": "### Mobile request volume\nMobileRequest records per application and screen. Duration is documented by OutSystems in **seconds**; verify against a live stream."
+    },
+    "1": {
+      "title": "",
+      "type": "data",
+      "query": "fetch logs\n| filter outsystems.log.type == \"MobileRequest\"\n| filter in(outsystems.app.name, $Application)\n| filter in(deployment.environment, $Environment)\n| filter in(outsystems.tenant.id, $Tenant)\n| summarize Requests = count(), Users = countDistinct(outsystems.user.login_id), AvgDurationSeconds = avg(toDouble(outsystems.request.duration)), by: {Application = outsystems.app.name, Screen = outsystems.log.screen.name}\n| sort Requests desc\n| limit 20",
+      "visualization": "table",
+      "visualizationSettings": {
+        "thresholds": []
+      },
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {}
+    },
+    "2": {
+      "title": "",
+      "type": "markdown",
+      "content": "### Requests over time"
+    },
+    "3": {
+      "title": "",
+      "type": "data",
+      "query": "fetch logs\n| filter outsystems.log.type == \"MobileRequest\"\n| filter in(outsystems.app.name, $Application)\n| filter in(deployment.environment, $Environment)\n| filter in(outsystems.tenant.id, $Tenant)\n| makeTimeseries Requests = count(), by: {Application = outsystems.app.name}, time: timestamp",
+      "visualization": "lineChart",
+      "visualizationSettings": {
+        "thresholds": [],
+        "chartSettings": {
+          "gapPolicy": "connect",
+          "legend": {
+            "hidden": false
+          }
+        }
+      },
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {}
+    },
+    "4": {
+      "title": "",
+      "type": "markdown",
+      "content": "### Slowest endpoints\nAverage and worst duration per backend endpoint called by mobile screens."
+    },
+    "5": {
+      "title": "",
+      "type": "data",
+      "query": "fetch logs\n| filter outsystems.log.type == \"MobileRequest\"\n| filter in(outsystems.app.name, $Application)\n| filter in(deployment.environment, $Environment)\n| filter in(outsystems.tenant.id, $Tenant)\n| filter isNotNull(outsystems.log.endpoint)\n| summarize AvgDurationSeconds = avg(toDouble(outsystems.request.duration)), MaxDurationSeconds = max(toDouble(outsystems.request.duration)), Requests = count(), by: {Endpoint = outsystems.log.endpoint}\n| sort AvgDurationSeconds desc\n| limit 20",
+      "visualization": "table",
+      "visualizationSettings": {
+        "thresholds": []
+      },
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {}
+    }
+  },
+  "layouts": {
+    "0": {
+      "x": 0,
+      "y": 0,
+      "w": 23,
+      "h": 2
+    },
+    "1": {
+      "x": 0,
+      "y": 2,
+      "w": 23,
+      "h": 7
+    },
+    "2": {
+      "x": 0,
+      "y": 9,
+      "w": 23,
+      "h": 1
+    },
+    "3": {
+      "x": 0,
+      "y": 10,
+      "w": 23,
+      "h": 6
+    },
+    "4": {
+      "x": 0,
+      "y": 16,
+      "w": 23,
+      "h": 2
+    },
+    "5": {
+      "x": 0,
+      "y": 18,
+      "w": 23,
+      "h": 7
+    }
+  }
+}

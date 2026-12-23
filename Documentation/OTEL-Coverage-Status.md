@@ -12,24 +12,26 @@ It was **not** checked against live OutSystems data.
 | Error | full | full | 1.0 Top findings, 2.0 Error Trends, 2.1 Error Raw Data, 2.2 Error Deep Dive |
 | General | partial | partial | 1.0 Top findings (only the `SLOWSQL` tag) |
 | Screen | full | full | 5.0 Screen Session Health |
-| MobileRequest | none | none | no tile queries it |
+| MobileRequest | full | full | 7.0 Mobile Requests |
 | Integration | partial | partial | 3.0 Integrations, via the derived `outsystems.api.*` fields |
 | ServiceAPI | partial | partial | 3.0 Integrations, via the derived `outsystems.api.*` fields |
 | Extension | partial | partial | 6.0 Extensions and Timers |
 | CyclicJob | partial | partial | 6.0 Extensions and Timers |
-| RequestEvent | partial | partial | 4.0 Request performance (reads only `details.d`) |
+| RequestEvent | partial | partial | 4.0 Request performance (total, query, integration, extension and session-acquisition time for `WebScreenServerExecuted`) |
 | WebReference | n/a | partial | 3.0 Integrations (Logstash only) |
 | BPT Process | n/a | full | 3.0 Processes (Logstash only) |
 
-One log type (MobileRequest) has no dashboard coverage.
+Every documented log type now has at least one dashboard.
 
 ## Open work
 
-1. **Request composition breakdown.** `4.0 Request performance` uses only the total duration. The
-   `sat`, `tqt`, `tcit` and `tet` time-split fields on RequestEvent are already ingested but unused.
-2. **MobileRequest dashboard.** No tile exists.
-3. **SLOs and Site Reliability Guardians** on `outsystems.request.duration`.
-4. **Correlate RUM with backend RequestEvent.** See `RUM-Log-Correlation.md`.
+1. **SLOs and Site Reliability Guardians** on `outsystems.request.duration`. Not started: it needs
+   deployed dashboards and live data to pick thresholds.
+2. **Correlate RUM with backend RequestEvent.** See `RUM-Log-Correlation.md`. Not started: it needs
+   live RUM and OutSystems data in the same tenant.
+3. **Live verification.** The new `4.0 Request performance` and `7.0 Mobile Requests` queries pass
+   `dtctl verify` (syntax only) and have not run against OutSystems data. The stacked bar setting
+   (`groupMode`) has not been checked in the dashboard UI.
 
 ## Items to verify against a live stream
 
@@ -64,8 +66,8 @@ been redeployed or tested against a live tenant.
 
 ## Suggested visualisation improvements
 
-- `4.0 Request performance`: filter on `outsystems.log.event.type` and stack `sat`, `tqt`, `tcit`,
-  `tet` per screen.
+- `4.0 Request performance`: break the time split down per screen. It is per application today,
+  because the RequestEvent screen field is not confirmed in the field mapping.
 - `3.0 Integrations`: derive direction from `outsystems.integration.type`, add variables, a top list
   and a p95 line chart.
 - `1.0 Top findings`: rebuild the three pie tiles on logs. They depend on bizevents that only the demo

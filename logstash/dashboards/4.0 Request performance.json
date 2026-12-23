@@ -1,35 +1,66 @@
 {
   "version": 19,
-  "variables": [],
+  "variables": [
+    {
+      "version": 2,
+      "key": "Application",
+      "type": "query",
+      "visible": true,
+      "editable": true,
+      "input": "fetch logs\n| filterOut outsystems.app.name == \"\"\n| sort outsystems.app.name asc\n| summarize collectDistinct(outsystems.app.name)",
+      "multiple": true
+    },
+    {
+      "version": 2,
+      "key": "Tenant",
+      "type": "query",
+      "visible": true,
+      "editable": true,
+      "input": "fetch logs\n| fieldsAdd strTenant=toString(outsystems.tenant.id)\n| sort strTenant asc\n| summarize collectDistinct(outsystems.tenant.id)",
+      "multiple": true
+    },
+    {
+      "version": 2,
+      "key": "Environment",
+      "type": "query",
+      "visible": true,
+      "editable": true,
+      "input": "fetch logs\n| fieldsAdd strTenant=toString(deployment.environment)\n| sort strTenant asc\n| summarize collectDistinct(deployment.environment)",
+      "multiple": true
+    }
+  ],
   "tiles": {
-    "1": {
-      "type": "data",
+    "0": {
       "title": "",
-      "query": "fetch logs\n| filter outsystems.log.type == \"RequestEvent\"\n| summarize avgLoadTime = avg(toLong(outsystems.request.event.details.d)), by:{AppName = outsystems.app.name}\n| sort avgLoadTime desc\n| limit 10\n",
-      "visualization": "table",
-      "davis": {
-        "enabled": false,
-        "davisVisualization": {
-          "isAvailable": true
-        }
-      },
+      "type": "markdown",
+      "content": "### Where server time goes\nAverage milliseconds per `WebScreenServerExecuted` request, split into query, integration, extension and session-acquisition time. `Other` is the remainder of the total. Unit and field meanings follow `Documentation/OTEL-Field-Mapping.md`."
+    },
+    "1": {
+      "title": "",
+      "type": "data",
+      "query": "fetch logs\n| filter outsystems.log.type == \"RequestEvent\"\n| filter outsystems.log.event.type == \"WebScreenServerExecuted\"\n| filter in(outsystems.app.name, $Application)\n| filter in(deployment.environment, $Environment)\n| filter in(outsystems.tenant.id, $Tenant)\n| summarize Total = avg(toDouble(outsystems.request.event.details.d)), Query = avg(toDouble(outsystems.request.event.details.tqt)), Integration = avg(toDouble(outsystems.request.event.details.tcit)), Extension = avg(toDouble(outsystems.request.event.details.tet)), SessionAcquire = avg(toDouble(outsystems.request.event.details.sat)), Requests = count(), by: {Application = outsystems.app.name}\n| fieldsAdd _rest = Total - coalesce(Query,0) - coalesce(Integration,0) - coalesce(Extension,0) - coalesce(SessionAcquire,0)\n| fieldsAdd Other = if(_rest > 0, _rest, else: 0)\n| sort Total desc\n| limit 10\n| fields Application, Query, Integration, Extension, SessionAcquire, Other",
+      "visualization": "categoricalBarChart",
       "visualizationSettings": {
-        "autoSelectVisualization": false,
         "thresholds": [],
-        "table": {
-          "columnTypeOverrides": [
-            {
-              "fields": [
-                "content"
-              ],
-              "id": 1755694731265,
-              "value": "log-content"
-            }
-          ],
-          "columnOrder": [
-            "[\"AppName\"]",
-            "[\"avgLoadTime\"]"
-          ]
+        "chartSettings": {
+          "categoricalBarChartSettings": {
+            "layout": "horizontal",
+            "categoryAxis": "Application",
+            "categoryAxisLabel": "Application",
+            "valueAxis": [
+              "Query",
+              "Integration",
+              "Extension",
+              "SessionAcquire",
+              "Other"
+            ],
+            "valueAxisLabel": "Avg ms",
+            "groupMode": "stacked"
+          },
+          "legend": {
+            "position": "bottom",
+            "hidden": false
+          }
         }
       },
       "querySettings": {
@@ -39,17 +70,95 @@
         "defaultSamplingRatio": 10,
         "enableSampling": false
       },
-      "description": "Request Event Performance"
+      "davis": {}
+    },
+    "2": {
+      "title": "",
+      "type": "markdown",
+      "content": "### Breakdown by application"
+    },
+    "3": {
+      "title": "",
+      "type": "data",
+      "query": "fetch logs\n| filter outsystems.log.type == \"RequestEvent\"\n| filter outsystems.log.event.type == \"WebScreenServerExecuted\"\n| filter in(outsystems.app.name, $Application)\n| filter in(deployment.environment, $Environment)\n| filter in(outsystems.tenant.id, $Tenant)\n| summarize Total = avg(toDouble(outsystems.request.event.details.d)), Query = avg(toDouble(outsystems.request.event.details.tqt)), Integration = avg(toDouble(outsystems.request.event.details.tcit)), Extension = avg(toDouble(outsystems.request.event.details.tet)), SessionAcquire = avg(toDouble(outsystems.request.event.details.sat)), Requests = count(), by: {Application = outsystems.app.name}\n| fieldsAdd _rest = Total - coalesce(Query,0) - coalesce(Integration,0) - coalesce(Extension,0) - coalesce(SessionAcquire,0)\n| fieldsAdd Other = if(_rest > 0, _rest, else: 0)\n| sort Total desc\n| limit 20",
+      "visualization": "table",
+      "visualizationSettings": {
+        "thresholds": []
+      },
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {}
+    },
+    "4": {
+      "title": "",
+      "type": "markdown",
+      "content": "### Server time over time\nWatch for one component growing while the others stay flat."
+    },
+    "5": {
+      "title": "",
+      "type": "data",
+      "query": "fetch logs\n| filter outsystems.log.type == \"RequestEvent\"\n| filter outsystems.log.event.type == \"WebScreenServerExecuted\"\n| filter in(outsystems.app.name, $Application)\n| filter in(deployment.environment, $Environment)\n| filter in(outsystems.tenant.id, $Tenant)\n| makeTimeseries Total = avg(toDouble(outsystems.request.event.details.d)), Query = avg(toDouble(outsystems.request.event.details.tqt)), Integration = avg(toDouble(outsystems.request.event.details.tcit)), Extension = avg(toDouble(outsystems.request.event.details.tet)), SessionAcquire = avg(toDouble(outsystems.request.event.details.sat)), time: timestamp",
+      "visualization": "areaChart",
+      "visualizationSettings": {
+        "thresholds": [],
+        "chartSettings": {
+          "gapPolicy": "connect",
+          "legend": {
+            "hidden": false
+          }
+        }
+      },
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {}
     }
   },
   "layouts": {
-    "1": {
+    "0": {
       "x": 0,
       "y": 0,
-      "w": 24,
-      "h": 4
+      "w": 23,
+      "h": 2
+    },
+    "1": {
+      "x": 0,
+      "y": 2,
+      "w": 23,
+      "h": 7
+    },
+    "2": {
+      "x": 0,
+      "y": 9,
+      "w": 23,
+      "h": 1
+    },
+    "3": {
+      "x": 0,
+      "y": 10,
+      "w": 23,
+      "h": 7
+    },
+    "4": {
+      "x": 0,
+      "y": 17,
+      "w": 23,
+      "h": 2
+    },
+    "5": {
+      "x": 0,
+      "y": 19,
+      "w": 23,
+      "h": 7
     }
-  },
-  "importedWithCode": false,
-  "settings": {}
+  }
 }
