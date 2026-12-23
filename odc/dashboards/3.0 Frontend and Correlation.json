@@ -1,0 +1,270 @@
+{
+  "version": 11,
+  "variables": [
+    {
+      "key": "Service",
+      "type": "query",
+      "multiple": true,
+      "input": "fetch spans, from:now()-30d\n| filter span.kind == \"server\" and isNotNull(telemetry.sdk.name)\n| summarize c = count(), by: {service.name}\n| fields service.name\n| sort service.name asc"
+    },
+    {
+      "key": "Frontend",
+      "type": "query",
+      "multiple": true,
+      "input": "fetch user.events, from:now()-30d\n| summarize c = count(), by: {frontend.name}\n| fields frontend.name\n| sort frontend.name asc"
+    }
+  ],
+  "tiles": {
+    "0": {
+      "type": "markdown",
+      "title": "",
+      "content": "# 3.0 Frontend and Correlation (ODC)\nBrowser (RUM) activity next to the server telemetry. ODC does not pass the browser trace id to server actions, so a browser request and its server span are matched by **action name and time** (within 3 s), not by trace id."
+    },
+    "1": {
+      "type": "data",
+      "title": "Browser requests",
+      "query": "fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(frontend.name, $Frontend)\n| filter characteristics.has_request == true\n| summarize requests = count()",
+      "visualization": "singleValue",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {},
+      "visualizationSettings": {
+        "singleValue": {
+          "showLabel": true,
+          "label": "Browser requests",
+          "autoscale": true
+        }
+      }
+    },
+    "2": {
+      "type": "data",
+      "title": "Server action calls from the browser",
+      "query": "fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(frontend.name, $Frontend)\n| filter characteristics.has_request == true and http.request.method == \"POST\" and contains(url.path, \"/Action\")\n| summarize calls = count()",
+      "visualization": "singleValue",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {},
+      "visualizationSettings": {
+        "singleValue": {
+          "showLabel": true,
+          "label": "Action calls",
+          "autoscale": true
+        }
+      }
+    },
+    "3": {
+      "type": "data",
+      "title": "Server spans",
+      "query": "fetch spans, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(service.name, $Service) and span.kind == \"server\"\n| summarize spans = count()",
+      "visualization": "singleValue",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {},
+      "visualizationSettings": {
+        "singleValue": {
+          "showLabel": true,
+          "label": "Server spans",
+          "autoscale": true
+        }
+      }
+    },
+    "4": {
+      "type": "data",
+      "title": "Failed server spans",
+      "query": "fetch spans, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(service.name, $Service) and span.kind == \"server\"\n| summarize failed = countIf(request.is_failed == true)",
+      "visualization": "singleValue",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {},
+      "visualizationSettings": {
+        "singleValue": {
+          "showLabel": true,
+          "label": "Failed",
+          "autoscale": true
+        }
+      }
+    },
+    "5": {
+      "type": "data",
+      "title": "Browser action calls over time",
+      "query": "fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(frontend.name, $Frontend)\n| filter characteristics.has_request == true and http.request.method == \"POST\" and contains(url.path, \"/Action\")\n| fieldsAdd action = substring(arrayLast(splitString(url.path, \"/\")), from: 6)\n| makeTimeseries calls = count(), by: {action}, time: start_time",
+      "visualization": "lineChart",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {}
+    },
+    "6": {
+      "type": "data",
+      "title": "Pages and routes by browser requests",
+      "query": "fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(frontend.name, $Frontend)\n| filter characteristics.has_request == true\n| summarize requests = count(), by: {path = url.path}\n| sort requests desc\n| limit 20",
+      "visualization": "table",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {}
+    },
+    "7": {
+      "type": "data",
+      "title": "Browser request matched to server span (by action and time)",
+      "query": "fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(frontend.name, $Frontend) and characteristics.has_request == true and http.request.method == \"POST\"\n| filter contains(url.path, \"/Action\")\n| fieldsAdd action = substring(arrayLast(splitString(url.path, \"/\")), from: 6)\n| fields rum_time = start_time, action, rum_trace = trace.id, dt.rum.session.id, frontend = frontend.name\n| join [ fetch spans, from: $dt_timeframe_from, to: $dt_timeframe_to | filter in(service.name, $Service) and span.kind == \"server\"\n    | fields srv_time = start_time, action = span.name, srv_trace = trace.id, srv_span = span.id, failed = request.is_failed, service = service.name\n  ], kind: inner, on: {action}, fields: {srv_time, srv_trace, srv_span, failed, service}\n| fieldsAdd gap_s = abs(toDouble(rum_time - srv_time)) / 1000000000\n| filter gap_s <= 3\n| sort rum_time desc\n| fields rum_time, action, gap_s, failed, service, frontend, dt.rum.session.id, rum_trace, srv_trace, srv_span",
+      "visualization": "table",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {},
+      "customLinkSettings": {
+        "version": 1,
+        "customLinks": [
+          {
+            "name": "Open user session",
+            "icon": "LinkIcon",
+            "urlPattern": "/ui/intent/dynatrace.users.sessions/session-details-from-event#{\"dt.rum.session.id\":\"{{dt.rum.session.id}}\"}"
+          },
+          {
+            "name": "Open session dashboard",
+            "icon": "LinkIcon",
+            "urlPattern": "/ui/apps/dynatrace.dashboards/dashboard/odc-odc-3-1-session-detail#vfilter_Frontend={{frontend}}&vfilter_SessionId={{dt.rum.session.id}}&vfilter_Service={{service}}&from={{$dt_timeframe_from}}&to={{$dt_timeframe_to}}"
+          }
+        ]
+      }
+    },
+    "8": {
+      "type": "data",
+      "title": "Server spans per action",
+      "query": "fetch spans, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(service.name, $Service) and span.kind == \"server\"\n| summarize spans = count(), failed = countIf(request.is_failed == true), by: {action = span.name}\n| sort spans desc",
+      "visualization": "table",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {}
+    },
+    "9": {
+      "type": "data",
+      "title": "Browser JavaScript errors",
+      "query": "fetch user.events, from: $dt_timeframe_from, to: $dt_timeframe_to\n| filter in(frontend.name, $Frontend)\n| filter error.type == \"exception\"\n| sort start_time desc\n| limit 20\n| fields start_time, frontend = frontend.name, message = exception.message, page = view.url.path, dt.rum.session.id, error.id",
+      "visualization": "table",
+      "querySettings": {
+        "maxResultRecords": 1000,
+        "defaultScanLimitGbytes": 500,
+        "maxResultMegaBytes": 1,
+        "defaultSamplingRatio": 10,
+        "enableSampling": false
+      },
+      "davis": {},
+      "customLinkSettings": {
+        "version": 1,
+        "customLinks": [
+          {
+            "name": "Open user session",
+            "icon": "LinkIcon",
+            "urlPattern": "/ui/intent/dynatrace.users.sessions/session-details-from-event#{\"dt.rum.session.id\":\"{{dt.rum.session.id}}\"}"
+          },
+          {
+            "name": "Open session dashboard",
+            "icon": "LinkIcon",
+            "urlPattern": "/ui/apps/dynatrace.dashboards/dashboard/odc-odc-3-1-session-detail#vfilter_Frontend={{frontend}}&vfilter_SessionId={{dt.rum.session.id}}&vfilter_Service={{service}}&from={{$dt_timeframe_from}}&to={{$dt_timeframe_to}}"
+          }
+        ]
+      }
+    }
+  },
+  "layouts": {
+    "0": {
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 2
+    },
+    "1": {
+      "x": 0,
+      "y": 2,
+      "w": 6,
+      "h": 3
+    },
+    "2": {
+      "x": 6,
+      "y": 2,
+      "w": 6,
+      "h": 3
+    },
+    "3": {
+      "x": 12,
+      "y": 2,
+      "w": 6,
+      "h": 3
+    },
+    "4": {
+      "x": 18,
+      "y": 2,
+      "w": 6,
+      "h": 3
+    },
+    "5": {
+      "x": 0,
+      "y": 5,
+      "w": 12,
+      "h": 6
+    },
+    "6": {
+      "x": 12,
+      "y": 5,
+      "w": 12,
+      "h": 6
+    },
+    "7": {
+      "x": 0,
+      "y": 11,
+      "w": 24,
+      "h": 7
+    },
+    "8": {
+      "x": 0,
+      "y": 18,
+      "w": 12,
+      "h": 5
+    },
+    "9": {
+      "x": 12,
+      "y": 18,
+      "w": 12,
+      "h": 5
+    }
+  }
+}

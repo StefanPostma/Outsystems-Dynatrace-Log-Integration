@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DynatraceConnector/DynatraceConnector.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DynatraceConnector.UnitTests/DynatraceConnector.UnitTests.csproj" />
+  </Folder>
+</Solution>
