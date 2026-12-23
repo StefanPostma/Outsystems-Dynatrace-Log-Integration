@@ -11,7 +11,7 @@
       "key": "SessionId",
       "type": "query",
       "multiple": true,
-      "input": "fetch user.events, from:now()-30d\n| filter isNotNull(dt.rum.session.id)\n| summarize last_seen = max(start_time), by: {dt.rum.session.id}\n| sort last_seen desc\n| fields dt.rum.session.id\n| limit 200"
+      "input": "fetch user.events, from:now()-30d\n| filter isNotNull(dt.rum.session.id) and in(frontend.name, $Frontend)\n| summarize last_seen = max(start_time), by: {dt.rum.session.id}\n| sort last_seen desc\n| fields dt.rum.session.id\n| limit 200"
     },
     {
       "key": "Service",

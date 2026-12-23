@@ -7,6 +7,7 @@ namespace OutSystemsDynatrace.Connector.UnitTests
     /// Skipped unless DT_PLATFORM_URL (https://&lt;environment-id&gt;.apps.dynatrace.com) and DT_DOC_TOKEN (a platform
     /// token with document:documents:read and document:documents:write) are set. Never put the token in the repo.
     /// DT_GIT_REF (optional, default main) is the branch or tag the catalog is read from.
+    /// DT_DASHBOARD_ID (optional) is the catalog id to import; default is the dashboard with the fewest tiles.
     /// DT_RESULT_FILE (optional) receives a short result line without secrets.
     /// The imported dashboard stays in the tenant: delete it afterwards by its document id.
     /// </summary>
@@ -26,7 +27,10 @@ namespace OutSystemsDynatrace.Connector.UnitTests
             Assert.True(listed, $"catalog: {listMessage}");
             Assert.NotEmpty(catalog);
 
-            var smallest = catalog.OrderBy(e => e.Tiles).First();
+            var wanted = Environment.GetEnvironmentVariable("DT_DASHBOARD_ID");
+            var smallest = string.IsNullOrWhiteSpace(wanted)
+                ? catalog.OrderBy(e => e.Tiles).First()
+                : catalog.Single(e => e.Id == wanted);
             var preview = connector.PreviewDashboard(gitRef, smallest.Id);
             Assert.True(preview.Success, $"preview: {preview.Message}");
             Assert.True(preview.ChecksumOk, "checksum did not match the catalog");

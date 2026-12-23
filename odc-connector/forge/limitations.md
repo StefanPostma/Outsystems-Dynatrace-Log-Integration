@@ -16,7 +16,7 @@
 - **Stateless.** Each call is one batch. There is no background buffer, so telemetry that is not sent in the call is lost. Spans are sent finished, not started and ended.
 - **Limits.** 5.5 MB per call (inputs plus outputs), 95 seconds per call, 1 GB memory, no async. Large lists are split into several requests, but one call must still finish in time.
 - **Network.** The ODC runtime must be able to reach your Dynatrace host over HTTPS. Environments behind restrictive egress rules may need a network exception.
-- **Dashboards use OutSystems 11 field names for now.** The catalog ships the dashboards of the OutSystems 11 tracks (log streaming and Logstash). They will show data only for OutSystems 11 sources, not for data sent by this connector. ODC dashboards will follow once the ODC field set is confirmed.
+- **Two kinds of dashboards in the catalog.** The `odc` track (seven dashboards, 1.0 to 3.1) is built for the data this connector sends. The OutSystems 11 tracks (log streaming and Logstash) use OutSystems 11 field names and show data only for OutSystems 11 sources. Browser and server data in the ODC frontend dashboards are matched by action name and time, see above.
 - **Dashboard import needs outbound HTTPS to GitHub** (public repository, no GitHub token) and a Dynatrace token with document scopes. "Latest" means the newest release tag, not the main branch, unless you choose a branch.
 - **Not verified at scale.** Behaviour for very large batches or high volume has not been tested.
 - **Not an official OutSystems or Dynatrace product.**

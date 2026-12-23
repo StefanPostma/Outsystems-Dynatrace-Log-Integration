@@ -11,7 +11,7 @@
       "key": "ErrorMessage",
       "type": "query",
       "multiple": true,
-      "input": "fetch logs, from:now()-30d\n| filter loglevel == \"ERROR\" and isNotNull(telemetry.sdk.name)\n| summarize c = count(), by: {content}\n| sort c desc\n| fields content\n| limit 200"
+      "input": "fetch logs, from:now()-30d\n| filter loglevel == \"ERROR\" and isNotNull(telemetry.sdk.name) and in(service.name, $Service)\n| summarize c = count(), by: {content}\n| sort c desc\n| fields content\n| limit 200"
     }
   ],
   "tiles": {

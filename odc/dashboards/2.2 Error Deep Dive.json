@@ -11,7 +11,7 @@
       "key": "TraceId",
       "type": "query",
       "multiple": true,
-      "input": "fetch logs, from:now()-30d\n| filter loglevel == \"ERROR\" and isNotNull(trace_id) and isNotNull(telemetry.sdk.name)\n| summarize last_seen = max(timestamp), by: {trace_id}\n| sort last_seen desc\n| fields trace_id\n| limit 200"
+      "input": "fetch logs, from:now()-30d\n| filter loglevel == \"ERROR\" and isNotNull(trace_id) and isNotNull(telemetry.sdk.name) and in(service.name, $Service)\n| summarize last_seen = max(timestamp), by: {trace_id}\n| sort last_seen desc\n| fields trace_id\n| limit 200"
     }
   ],
   "tiles": {

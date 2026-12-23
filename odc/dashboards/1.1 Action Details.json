@@ -11,7 +11,7 @@
       "key": "Action",
       "type": "query",
       "multiple": true,
-      "input": "fetch spans, from:now()-30d\n| filter span.kind == \"server\" and isNotNull(telemetry.sdk.name)\n| summarize c = count(), by: {span.name}\n| fields span.name\n| sort span.name asc"
+      "input": "fetch spans, from:now()-30d\n| filter span.kind == \"server\" and isNotNull(telemetry.sdk.name) and in(service.name, $Service)\n| summarize c = count(), by: {span.name}\n| fields span.name\n| sort span.name asc"
     }
   ],
   "tiles": {
