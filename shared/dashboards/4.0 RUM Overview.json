@@ -4,13 +4,13 @@
     {
       "key": "AppName",
       "type": "query",
-      "input": "fetch user.events, from:now()-30d\n| summarize by: {frontend.name}\n| sort frontend.name asc",
+      "input": "fetch user.events, from:now()-30d\n| summarize c = count(), by: {frontend.name}\n| fields frontend.name\n| sort frontend.name asc",
       "multiple": true
     },
     {
       "key": "KPI",
       "type": "csv",
-      "input": "duration,web_vitals.time_to_first_byte,lcp.value,web_vitals.cumulative_layout_shift,web_vitals.interaction_to_next_paint",
+      "input": "duration,web_vitals.time_to_first_byte,web_vitals.largest_contentful_paint,web_vitals.cumulative_layout_shift,web_vitals.interaction_to_next_paint",
       "multiple": false
     },
     {
@@ -51,7 +51,7 @@
     "18": {
       "type": "data",
       "title": "",
-      "query": "fetch user.sessions, from: $dt_timeframe_from - $TimeShift*1d, to: $dt_timeframe_to\n| fieldsAdd _frontend = arrayFirst(frontend.name)\n| filter in(_frontend, $AppName)\n| fieldsAdd period = if(timestamp >= $dt_timeframe_from, \"current\", else: \"previous\")\n| summarize cur = countIf(period==\"current\"), prev = countIf(period==\"previous\")\n| fieldsAdd delta = cur - prev\n| fieldsAdd trend = if(delta > 0, if(true, \"🟢\", else: \"🔴\"), else: if(delta < 0, if(true, \"🔴\", else: \"🟢\"), else: \"🟡\"))\n| fieldsAdd label = if(isNull(cur), \"no data\",\n    else: concat(toString(round(cur, decimals:0)), \"  (\", if(delta>=0, \"+\", else: \"\"), toString(round(delta, decimals:0)), \" \", trend, \")\"))\n| fields label",
+      "query": "fetch user.sessions, from: $dt_timeframe_from - $TimeShift:noquote*1d, to: $dt_timeframe_to\n| fieldsAdd _frontend = arrayFirst(frontend.name)\n| filter in(_frontend, $AppName)\n| fieldsAdd period = if(timestamp >= $dt_timeframe_from, \"current\", else: \"previous\")\n| summarize cur = countIf(period==\"current\"), prev = countIf(period==\"previous\")\n| fieldsAdd delta = cur - prev\n| fieldsAdd trend = if(delta > 0, if(true, \"🟢\", else: \"🔴\"), else: if(delta < 0, if(true, \"🔴\", else: \"🟢\"), else: \"🟡\"))\n| fieldsAdd label = if(isNull(cur), \"no data\",\n    else: concat(toString(round(cur, decimals:0)), \"  (\", if(delta>=0, \"+\", else: \"\"), toString(round(delta, decimals:0)), \" \", trend, \")\"))\n| fields label",
       "visualization": "singleValue",
       "visualizationSettings": {
         "singleValue": {
@@ -72,7 +72,7 @@
     "23": {
       "type": "data",
       "title": "",
-      "query": "fetch user.events, from: $dt_timeframe_from - $TimeShift*1d, to: $dt_timeframe_to\n| filter in(frontend.name, $AppName)\n| filter characteristics.classifier == \"user_action\"\n| fieldsAdd period = if(start_time >= $dt_timeframe_from, \"current\", else: \"previous\")\n| fieldsAdd _bucket = if(duration <= toDuration($ApdexThreshold * 1000000), \"satisfied\",\n    else: if(duration <= toDuration($ApdexThreshold * 4 * 1000000), \"tolerated\", else: \"frustrated\"))\n| summarize\n    curSat = countIf(period==\"current\" and _bucket==\"satisfied\"), curTol = countIf(period==\"current\" and _bucket==\"tolerated\"), curTot = countIf(period==\"current\"),\n    prevSat = countIf(period==\"previous\" and _bucket==\"satisfied\"), prevTol = countIf(period==\"previous\" and _bucket==\"tolerated\"), prevTot = countIf(period==\"previous\")\n| fieldsAdd cur = round((curSat + curTol/2) / curTot, decimals:2), prev = round((prevSat + prevTol/2) / prevTot, decimals:2)\n| fieldsAdd delta = round(cur - prev, decimals:2)\n| fieldsAdd trend = if(delta > 0, \"🟢\", else: if(delta < 0, \"🔴\", else: \"🟡\"))\n| fieldsAdd label = if(isNull(cur), \"no data\",\n    else: concat(toString(cur), \"  (\", if(delta>=0, \"+\", else: \"\"), toString(delta), \" \", trend, \")\"))\n| fields label",
+      "query": "fetch user.events, from: $dt_timeframe_from - $TimeShift:noquote*1d, to: $dt_timeframe_to\n| filter in(frontend.name, $AppName)\n| filter characteristics.classifier == \"user_action\"\n| fieldsAdd period = if(start_time >= $dt_timeframe_from, \"current\", else: \"previous\")\n| fieldsAdd _bucket = if(duration <= toDuration($ApdexThreshold:noquote * 1000000), \"satisfied\",\n    else: if(duration <= toDuration($ApdexThreshold:noquote * 4 * 1000000), \"tolerated\", else: \"frustrated\"))\n| summarize\n    curSat = countIf(period==\"current\" and _bucket==\"satisfied\"), curTol = countIf(period==\"current\" and _bucket==\"tolerated\"), curTot = countIf(period==\"current\"),\n    prevSat = countIf(period==\"previous\" and _bucket==\"satisfied\"), prevTol = countIf(period==\"previous\" and _bucket==\"tolerated\"), prevTot = countIf(period==\"previous\")\n| fieldsAdd cur = round((curSat + curTol/2) / curTot, decimals:2), prev = round((prevSat + prevTol/2) / prevTot, decimals:2)\n| fieldsAdd delta = round(cur - prev, decimals:2)\n| fieldsAdd trend = if(delta > 0, \"🟢\", else: if(delta < 0, \"🔴\", else: \"🟡\"))\n| fieldsAdd label = if(isNull(cur), \"no data\",\n    else: concat(toString(cur), \"  (\", if(delta>=0, \"+\", else: \"\"), toString(delta), \" \", trend, \")\"))\n| fields label",
       "visualization": "singleValue",
       "visualizationSettings": {
         "singleValue": {
@@ -93,7 +93,7 @@
     "27": {
       "type": "data",
       "title": "",
-      "query": "fetch user.events, from: $dt_timeframe_from - $TimeShift*1d, to: $dt_timeframe_to\n| filter in(frontend.name, $AppName)\n| filter characteristics.classifier == \"user_action\"\n| fieldsAdd period = if(start_time >= $dt_timeframe_from, \"current\", else: \"previous\")\n| fieldsAdd _bucket = if(duration <= toDuration($ApdexThreshold * 1000000), \"satisfied\",\n    else: if(duration <= toDuration($ApdexThreshold * 4 * 1000000), \"tolerated\", else: \"frustrated\"))\n| summarize curNum = countIf(period==\"current\" and _bucket==\"satisfied\"), curTot = countIf(period==\"current\"),\n             prevNum = countIf(period==\"previous\" and _bucket==\"satisfied\"), prevTot = countIf(period==\"previous\")\n| fieldsAdd cur = round((curNum / curTot) * 100, decimals:2), prev = round((prevNum / prevTot) * 100, decimals:2)\n| fieldsAdd delta = round(cur - prev, decimals:2)\n| fieldsAdd trend = if(delta > 0, \"🟢\", else: if(delta < 0, \"🔴\", else: \"🟡\"))\n| fieldsAdd label = if(isNull(cur), \"no data\",\n    else: concat(toString(cur), \"%  (\", if(delta>=0, \"+\", else: \"\"), toString(delta), \"% \", trend, \")\"))\n| fields label",
+      "query": "fetch user.events, from: $dt_timeframe_from - $TimeShift:noquote*1d, to: $dt_timeframe_to\n| filter in(frontend.name, $AppName)\n| filter characteristics.classifier == \"user_action\"\n| fieldsAdd period = if(start_time >= $dt_timeframe_from, \"current\", else: \"previous\")\n| fieldsAdd _bucket = if(duration <= toDuration($ApdexThreshold:noquote * 1000000), \"satisfied\",\n    else: if(duration <= toDuration($ApdexThreshold:noquote * 4 * 1000000), \"tolerated\", else: \"frustrated\"))\n| summarize curNum = countIf(period==\"current\" and _bucket==\"satisfied\"), curTot = countIf(period==\"current\"),\n             prevNum = countIf(period==\"previous\" and _bucket==\"satisfied\"), prevTot = countIf(period==\"previous\")\n| fieldsAdd cur = round((curNum / curTot) * 100, decimals:2), prev = round((prevNum / prevTot) * 100, decimals:2)\n| fieldsAdd delta = round(cur - prev, decimals:2)\n| fieldsAdd trend = if(delta > 0, \"🟢\", else: if(delta < 0, \"🔴\", else: \"🟡\"))\n| fieldsAdd label = if(isNull(cur), \"no data\",\n    else: concat(toString(cur), \"%  (\", if(delta>=0, \"+\", else: \"\"), toString(delta), \"% \", trend, \")\"))\n| fields label",
       "visualization": "singleValue",
       "visualizationSettings": {
         "singleValue": {
@@ -114,7 +114,7 @@
     "29": {
       "type": "data",
       "title": "",
-      "query": "fetch user.events, from: $dt_timeframe_from - $TimeShift*1d, to: $dt_timeframe_to\n| filter in(frontend.name, $AppName)\n| filter characteristics.classifier == \"user_action\"\n| fieldsAdd period = if(start_time >= $dt_timeframe_from, \"current\", else: \"previous\")\n| fieldsAdd _bucket = if(duration <= toDuration($ApdexThreshold * 1000000), \"satisfied\",\n    else: if(duration <= toDuration($ApdexThreshold * 4 * 1000000), \"tolerated\", else: \"frustrated\"))\n| summarize curNum = countIf(period==\"current\" and _bucket!=\"satisfied\"), curTot = countIf(period==\"current\"),\n             prevNum = countIf(period==\"previous\" and _bucket!=\"satisfied\"), prevTot = countIf(period==\"previous\")\n| fieldsAdd cur = round((curNum / curTot) * 100, decimals:2), prev = round((prevNum / prevTot) * 100, decimals:2)\n| fieldsAdd delta = round(cur - prev, decimals:2)\n| fieldsAdd trend = if(delta > 0, \"🔴\", else: if(delta < 0, \"🟢\", else: \"🟡\"))\n| fieldsAdd label = if(isNull(cur), \"no data\",\n    else: concat(toString(cur), \"%  (\", if(delta>=0, \"+\", else: \"\"), toString(delta), \"% \", trend, \")\"))\n| fields label",
+      "query": "fetch user.events, from: $dt_timeframe_from - $TimeShift:noquote*1d, to: $dt_timeframe_to\n| filter in(frontend.name, $AppName)\n| filter characteristics.classifier == \"user_action\"\n| fieldsAdd period = if(start_time >= $dt_timeframe_from, \"current\", else: \"previous\")\n| fieldsAdd _bucket = if(duration <= toDuration($ApdexThreshold:noquote * 1000000), \"satisfied\",\n    else: if(duration <= toDuration($ApdexThreshold:noquote * 4 * 1000000), \"tolerated\", else: \"frustrated\"))\n| summarize curNum = countIf(period==\"current\" and _bucket!=\"satisfied\"), curTot = countIf(period==\"current\"),\n             prevNum = countIf(period==\"previous\" and _bucket!=\"satisfied\"), prevTot = countIf(period==\"previous\")\n| fieldsAdd cur = round((curNum / curTot) * 100, decimals:2), prev = round((prevNum / prevTot) * 100, decimals:2)\n| fieldsAdd delta = round(cur - prev, decimals:2)\n| fieldsAdd trend = if(delta > 0, \"🔴\", else: if(delta < 0, \"🟢\", else: \"🟡\"))\n| fieldsAdd label = if(isNull(cur), \"no data\",\n    else: concat(toString(cur), \"%  (\", if(delta>=0, \"+\", else: \"\"), toString(delta), \"% \", trend, \")\"))\n| fields label",
       "visualization": "singleValue",
       "visualizationSettings": {
         "singleValue": {
@@ -145,7 +145,7 @@
     "54": {
       "type": "data",
       "title": "",
-      "query": "fetch user.events\n| filter characteristics.classifier == \"user_action\"\n| filter in(frontend.name, $AppName)\n| fieldsAdd _bucket = if(duration <= toDuration($ApdexThreshold * 1000000), \"satisfied\",\n    else: if(duration <= toDuration($ApdexThreshold * 4 * 1000000), \"tolerated\", else: \"frustrated\"))\n| makeTimeseries Satisfied = countIf(_bucket==\"satisfied\"), Tolerated = countIf(_bucket==\"tolerated\"), Frustrated = countIf(_bucket==\"frustrated\"), time: start_time",
+      "query": "fetch user.events\n| filter characteristics.classifier == \"user_action\"\n| filter in(frontend.name, $AppName)\n| fieldsAdd _bucket = if(duration <= toDuration($ApdexThreshold:noquote * 1000000), \"satisfied\",\n    else: if(duration <= toDuration($ApdexThreshold:noquote * 4 * 1000000), \"tolerated\", else: \"frustrated\"))\n| makeTimeseries Satisfied = countIf(_bucket==\"satisfied\"), Tolerated = countIf(_bucket==\"tolerated\"), Frustrated = countIf(_bucket==\"frustrated\"), time: start_time",
       "visualization": "areaChart",
       "visualizationSettings": {
         "thresholds": [],
@@ -189,7 +189,7 @@
     "74": {
       "type": "data",
       "title": "",
-      "query": "fetch user.events, from: $dt_timeframe_from - $TimeShift*1d, to: $dt_timeframe_to\n| filter in(frontend.name, $AppName)\n| filter characteristics.classifier == \"user_action\"\n| fieldsAdd period = if(start_time >= $dt_timeframe_from, \"current\", else: \"previous\")\n| summarize cur = if($Aggregate == \"Avg\", avg(if(period==\"current\", $KPI)), else: median(if(period==\"current\", $KPI))), prev = if($Aggregate == \"Avg\", avg(if(period==\"previous\", $KPI)), else: median(if(period==\"previous\", $KPI)))\n| fieldsAdd cur = toDouble(cur) / 1000000, prev = toDouble(prev) / 1000000\n| fieldsAdd delta = cur - prev\n| fieldsAdd trend = if(delta > 0, \"🔴\", else: if(delta < 0, \"🟢\", else: \"🟡\"))\n| fieldsAdd label = if(isNull(cur), \"no data\",\n    else: concat(toString(round(cur, decimals:0)), \"ms  (\", if(delta>=0, \"+\", else: \"\"), toString(round(delta, decimals:0)), \"ms \", trend, \")\"))\n| fields label",
+      "query": "fetch user.events, from: $dt_timeframe_from - $TimeShift:noquote*1d, to: $dt_timeframe_to\n| filter in(frontend.name, $AppName)\n| filter characteristics.classifier == \"user_action\"\n| fieldsAdd period = if(start_time >= $dt_timeframe_from, \"current\", else: \"previous\")\n| summarize cur = if($Aggregate == \"Avg\", avg(if(period==\"current\", $KPI:noquote)), else: median(if(period==\"current\", $KPI:noquote))), prev = if($Aggregate == \"Avg\", avg(if(period==\"previous\", $KPI:noquote)), else: median(if(period==\"previous\", $KPI:noquote)))\n| fieldsAdd cur = toDouble(cur) / 1000000, prev = toDouble(prev) / 1000000\n| fieldsAdd delta = cur - prev\n| fieldsAdd trend = if(delta > 0, \"🔴\", else: if(delta < 0, \"🟢\", else: \"🟡\"))\n| fieldsAdd label = if(isNull(cur), \"no data\",\n    else: concat(toString(round(cur, decimals:0)), \"ms  (\", if(delta>=0, \"+\", else: \"\"), toString(round(delta, decimals:0)), \"ms \", trend, \")\"))\n| fields label",
       "visualization": "singleValue",
       "visualizationSettings": {
         "singleValue": {
@@ -210,7 +210,7 @@
     "75": {
       "type": "data",
       "title": "",
-      "query": "fetch user.sessions, from: $dt_timeframe_from - $TimeShift*1d, to: $dt_timeframe_to\n| fieldsAdd _frontend = arrayFirst(frontend.name)\n| filter in(_frontend, $AppName)\n| fieldsAdd period = if(timestamp >= $dt_timeframe_from, \"current\", else: \"previous\")\n| summarize cur = avg(if(period==\"current\", error.count)), prev = avg(if(period==\"previous\", error.count))\n| fieldsAdd delta = cur - prev\n| fieldsAdd trend = if(delta > 0, if(false, \"🟢\", else: \"🔴\"), else: if(delta < 0, if(false, \"🔴\", else: \"🟢\"), else: \"🟡\"))\n| fieldsAdd label = if(isNull(cur), \"no data\",\n    else: concat(toString(round(cur, decimals:2)), \"  (\", if(delta>=0, \"+\", else: \"\"), toString(round(delta, decimals:2)), \" \", trend, \")\"))\n| fields label",
+      "query": "fetch user.sessions, from: $dt_timeframe_from - $TimeShift:noquote*1d, to: $dt_timeframe_to\n| fieldsAdd _frontend = arrayFirst(frontend.name)\n| filter in(_frontend, $AppName)\n| fieldsAdd period = if(timestamp >= $dt_timeframe_from, \"current\", else: \"previous\")\n| summarize cur = avg(if(period==\"current\", error.count)), prev = avg(if(period==\"previous\", error.count))\n| fieldsAdd delta = cur - prev\n| fieldsAdd trend = if(delta > 0, if(false, \"🟢\", else: \"🔴\"), else: if(delta < 0, if(false, \"🔴\", else: \"🟢\"), else: \"🟡\"))\n| fieldsAdd label = if(isNull(cur), \"no data\",\n    else: concat(toString(round(cur, decimals:2)), \"  (\", if(delta>=0, \"+\", else: \"\"), toString(round(delta, decimals:2)), \" \", trend, \")\"))\n| fields label",
       "visualization": "singleValue",
       "visualizationSettings": {
         "singleValue": {
@@ -283,7 +283,7 @@
     "84": {
       "type": "markdown",
       "title": "",
-      "content": "Migrated from classic USQL to Grail-native `user.sessions`/`user.events` -- see [Documentation/RUM-Log-Correlation.md](https://github.com/StefanPostma/Outsystems-Dynatrace-Log-Integration/blob/main/Documentation/RUM-Log-Correlation.md). Satisfaction/Apdex is computed from `$ApdexThreshold` (no stored Apdex field exists in the new model) -- tune it per app. [Original template help](https://github.com/TechShady/Dynatrace-Dashboards-Gen3/blob/main/ReadMeApplicationOverview.md#user-guide)"
+      "content": "Migrated from classic USQL to Grail-native `user.sessions`/`user.events` -- see [Documentation/RUM-Log-Correlation.md](https://github.com/StefanPostma/Outsystems-Dynatrace-Log-Integration/blob/main/Documentation/RUM-Log-Correlation.md). Satisfaction/Apdex is computed from `$ApdexThreshold:noquote` (no stored Apdex field exists in the new model) -- tune it per app. [Original template help](https://github.com/TechShady/Dynatrace-Dashboards-Gen3/blob/main/ReadMeApplicationOverview.md#user-guide)"
     },
     "85": {
       "type": "data",
@@ -314,7 +314,7 @@
     "86": {
       "type": "data",
       "title": "",
-      "query": "fetch user.events, from: $dt_timeframe_from - 21*1d, to: $dt_timeframe_to\n| filter in(frontend.name, $AppName)\n| filter characteristics.classifier == \"user_action\"\n| fieldsAdd _daysAgo = (toLong($dt_timeframe_to) - toLong(start_time)) / (24*3600*1000000000)\n| fieldsAdd _windowLen = (toLong($dt_timeframe_to) - toLong($dt_timeframe_from)) / (24*3600*1000000000)\n| summarize\n    Current = round(toDouble(if($Aggregate == \"Avg\", avg(if(_daysAgo <= _windowLen, $KPI)), else: median(if(_daysAgo <= _windowLen, $KPI)))) / 1000000, decimals:0),\n    Shift7d = round(toDouble(if($Aggregate == \"Avg\", avg(if(_daysAgo > 7 and _daysAgo <= 8, $KPI)), else: median(if(_daysAgo > 7 and _daysAgo <= 8, $KPI)))) / 1000000, decimals:0),\n    Shift14d = round(toDouble(if($Aggregate == \"Avg\", avg(if(_daysAgo > 14 and _daysAgo <= 15, $KPI)), else: median(if(_daysAgo > 14 and _daysAgo <= 15, $KPI)))) / 1000000, decimals:0),\n    Shift21d = round(toDouble(if($Aggregate == \"Avg\", avg(if(_daysAgo > 21 and _daysAgo <= 22, $KPI)), else: median(if(_daysAgo > 21 and _daysAgo <= 22, $KPI)))) / 1000000, decimals:0),\n    by: {page.name}\n| fieldsRename Page = page.name\n| fieldsAdd Delta7d = Current - Shift7d, Delta14d = Current - Shift14d, Delta21d = Current - Shift21d\n| filter isNotNull(Current)\n| sort Current desc\n| limit 50",
+      "query": "fetch user.events, from: $dt_timeframe_from - 21*1d, to: $dt_timeframe_to\n| filter in(frontend.name, $AppName)\n| filter characteristics.classifier == \"user_action\"\n| fieldsAdd _daysAgo = (toLong($dt_timeframe_to) - toLong(start_time)) / (24*3600*1000000000)\n| fieldsAdd _windowLen = (toLong($dt_timeframe_to) - toLong($dt_timeframe_from)) / (24*3600*1000000000)\n| summarize\n    Current = round(toDouble(if($Aggregate == \"Avg\", avg(if(_daysAgo <= _windowLen, $KPI:noquote)), else: median(if(_daysAgo <= _windowLen, $KPI:noquote)))) / 1000000, decimals:0),\n    Shift7d = round(toDouble(if($Aggregate == \"Avg\", avg(if(_daysAgo > 7 and _daysAgo <= 8, $KPI:noquote)), else: median(if(_daysAgo > 7 and _daysAgo <= 8, $KPI:noquote)))) / 1000000, decimals:0),\n    Shift14d = round(toDouble(if($Aggregate == \"Avg\", avg(if(_daysAgo > 14 and _daysAgo <= 15, $KPI:noquote)), else: median(if(_daysAgo > 14 and _daysAgo <= 15, $KPI:noquote)))) / 1000000, decimals:0),\n    Shift21d = round(toDouble(if($Aggregate == \"Avg\", avg(if(_daysAgo > 21 and _daysAgo <= 22, $KPI:noquote)), else: median(if(_daysAgo > 21 and _daysAgo <= 22, $KPI:noquote)))) / 1000000, decimals:0),\n    by: {page.name}\n| fieldsRename Page = page.name\n| fieldsAdd Delta7d = Current - Shift7d, Delta14d = Current - Shift14d, Delta21d = Current - Shift21d\n| filter isNotNull(Current)\n| sort Current desc\n| limit 50",
       "visualization": "table",
       "visualizationSettings": {
         "thresholds": [],
@@ -340,7 +340,7 @@
     "87": {
       "type": "data",
       "title": "",
-      "query": "fetch user.events, from: $dt_timeframe_from - $TimeShift*1d, to: $dt_timeframe_to\n| filter in(frontend.name, $AppName)\n| filter characteristics.classifier == \"user_action\"\n| fieldsAdd period = if(start_time >= $dt_timeframe_from, \"current\", else: \"previous\")\n| summarize cur = countIf(period==\"current\"), prev = countIf(period==\"previous\")\n| fieldsAdd delta = cur - prev\n| fieldsAdd trend = if(delta > 0, if(true, \"🟢\", else: \"🔴\"), else: if(delta < 0, if(true, \"🔴\", else: \"🟢\"), else: \"🟡\"))\n| fieldsAdd label = if(isNull(cur), \"no data\",\n    else: concat(toString(round(cur, decimals:0)), \"  (\", if(delta>=0, \"+\", else: \"\"), toString(round(delta, decimals:0)), \" \", trend, \")\"))\n| fields label",
+      "query": "fetch user.events, from: $dt_timeframe_from - $TimeShift:noquote*1d, to: $dt_timeframe_to\n| filter in(frontend.name, $AppName)\n| filter characteristics.classifier == \"user_action\"\n| fieldsAdd period = if(start_time >= $dt_timeframe_from, \"current\", else: \"previous\")\n| summarize cur = countIf(period==\"current\"), prev = countIf(period==\"previous\")\n| fieldsAdd delta = cur - prev\n| fieldsAdd trend = if(delta > 0, if(true, \"🟢\", else: \"🔴\"), else: if(delta < 0, if(true, \"🔴\", else: \"🟢\"), else: \"🟡\"))\n| fieldsAdd label = if(isNull(cur), \"no data\",\n    else: concat(toString(round(cur, decimals:0)), \"  (\", if(delta>=0, \"+\", else: \"\"), toString(round(delta, decimals:0)), \" \", trend, \")\"))\n| fields label",
       "visualization": "singleValue",
       "visualizationSettings": {
         "singleValue": {
