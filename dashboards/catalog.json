@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "repository": "StefanPostma/Outsystems-Dynatrace-Log-Integration",
+  "dashboards": [
+    {
+      "id": "log-streaming-1-0-top-findings",
+      "name": "1.0 Top findings",
+      "track": "log-streaming",
+      "platform": "outsystems11",
+      "path": "log-streaming/dashboards/1.0 Top findings.json",
+      "sha256": "5dc32fcfa8f13dd625de3917175fd2bffde678bd1a3764d2a729f9df41a12344",
+      "tiles": 7,
+      "variables": [
+        "Application",
+        "Tenant",
+        "Environment"
+      ]
+    },
+    {
+      "id": "log-streaming-2-0-error-trends",
+      "name": "2.0 Error Trends",
+      "track": "log-streaming",
+      "platform": "outsystems11",
+      "path": "log-streaming/dashboards/2.0 Error Trends.json",
+      "sha256": "b006d936a86e54d6159464cb291e561ddf59ae82b267b4c880ecd386f64d09af",
+      "tiles": 6,
+      "variables": [
+        "Application",
+        "ErrorPattern",
+        "Environment"
+      ]
+    },
+    {
+      "id": "log-streaming-2-1-error-raw-data",
+      "name": "2.1 Error Raw Data",
+      "track": "log-streaming",
+      "platform": "outsystems11",
+      "path": "log-streaming/dashboards/2.1 Error Raw Data.json",
+      "sha256": "d7b40aaf6e8d7e21084231dd0789ef2099eaaed306bf2f193b1ab534952b5043",
+      "tiles": 2,
+      "variables": [
+        "Error_Message",
+        "Application",
+        "Environment"
+      ]
+    },
+    {
+      "id": "log-streaming-2-2-error-deep-dive-dashboard",
+      "name": "2.2 Error Deep Dive dashboard",
+      "track": "log-streaming",
+      "platform": "outsystems11",
+      "path": "log-streaming/dashboards/2.2 Error Deep Dive dashboard.json",
+      "sha256": "6b4174b65fa15deac6b4564eb36f427ba313bed7c9702aac7732d69ef23e11e7",
+      "tiles": 2,
+      "variables": [
+        "Error_Message",
+        "Application",
+        "Environment"
+      ]
+    },
+    {
+      "id": "log-streaming-3-0-integrations",
+      "name": "3.0 Integrations",
+      "track": "log-streaming",
+      "platform": "outsystems11",
+      "path": "log-streaming/dashboards/3.0 Integrations.json",
+      "sha256": "2292a21f2f6e87f6ae8aabac2249d57c202a121a0c05dd9659a31f453c3bf7ff",
+      "tiles": 6,
+      "variables": []
+    },
+    {
+      "id": "log-streaming-4-0-request-performance",
+      "name": "4.0 Request performance",
+      "track": "log-streaming",
+      "platform": "outsystems11",
+      "path": "log-streaming/dashboards/4.0 Request performance.json",
+      "sha256": "2d48bd7cb7d38f68bd2ae9236bb5038466a959287c8d915590917cc50a85c019",
+      "tiles": 6,
+      "variables": [
+        "Application",
+        "Tenant",
+        "Environment"
+      ]
+    },
+    {
+      "id": "log-streaming-5-0-screen-session-health",
+      "name": "5.0 Screen Session Health",
+      "track": "log-streaming",
+      "platform": "outsystems11",
+      "path": "log-streaming/dashboards/5.0 Screen Session Health.json",
+      "sha256": "52983f59520f499e95d842aad8f8c22df68a6497ca2e5c10398a64cbd8193c55",
+      "tiles": 8,
+      "variables": [
+        "Application",
+        "Tenant",
+        "Environment"
+      ]
+    },
+    {
+      "id": "log-streaming-6-0-extensions-and-timers",
+      "name": "6.0 Extensions and Timers",
+      "track": "log-streaming",
+      "platform": "outsystems11",
+      "path": "log-streaming/dashboards/6.0 Extensions and Timers.json",
+      "sha256": "a6243d1804b0c819a4b8c8344e9646de2e6ebda6460226d265e8e484061a94fa",
+      "tiles": 7,
+      "variables": [
+        "Application",
+        "Tenant",
+        "Environment"
+      ]
+    },
+    {
+      "id": "log-streaming-7-0-mobile-requests",
+      "name": "7.0 Mobile Requests",
+      "track": "log-streaming",
+      "platform": "outsystems11",
+      "path": "log-streaming/dashboards/7.0 Mobile Requests.json",
+      "sha256": "2a620280afe290ab1dbd7da28dedcc02c38dc3153fce4f5e3bfefaf5cd8da94d",
+      "tiles": 6,
+      "variables": [
+        "Application",
+        "Tenant",
+        "Environment"
+      ]
+    },
+    {
+      "id": "logstash-1-0-top-findings",
+      "name": "1.0 Top Findings",
+      "track": "logstash",
+      "platform": "outsystems11",
+      "path": "logstash/dashboards/1.0 Top Findings.json",
+      "sha256": "c7163efd78db4d1678a3a4b66c0957c810705e219165670eec0c346f571af2fa",
+      "tiles": 7,
+      "variables": [
+        "Application",
+        "Tenant",
+        "Environment"
+      ]
+    },
+    {
+      "id": "logstash-2-0-error-trends",
+      "name": "2.0 Error Trends",
+      "track": "logstash",
+      "platform": "outsystems11",
+      "path": "logstash/dashboards/2.0 Error Trends.json",
+      "sha256": "3cbc8bd86738ed3b3af9ce135664f462acab3d352f601232480c830fbd3d0e13",
+      "tiles": 6,
+      "variables": [
+        "Application",
+        "ErrorPattern",
+        "Environment"
+      ]
+    },
+    {
+      "id": "logstash-2-1-error-raw-data",
+      "name": "2.1 Error Raw Data",
+      "track": "logstash",
+      "platform": "outsystems11",
+      "path": "logstash/dashboards/2.1 Error Raw Data.json",
+      "sha256": "22515d3faca0bc6749aa8a8f63c43287a2b1842403ea663dc0c945b96fd3076d",
+      "tiles": 2,
+      "variables": [
+        "Error_Message",
+        "Application",
+        "Environment"
+      ]
+    },
+    {
+      "id": "logstash-2-2-error-deep-dive-dashboard",
+      "name": "2.2 Error Deep Dive dashboard",
+      "track": "logstash",
+      "platform": "outsystems11",
+      "path": "logstash/dashboards/2.2 Error Deep Dive dashboard.json",
+      "sha256": "22515d3faca0bc6749aa8a8f63c43287a2b1842403ea663dc0c945b96fd3076d",
+      "tiles": 2,
+      "variables": [
+        "Error_Message",
+        "Application",
+        "Environment"
+      ]
+    },
+    {
+      "id": "logstash-3-0-integrations",
+      "name": "3.0 Integrations",
+      "track": "logstash",
+      "platform": "outsystems11",
+      "path": "logstash/dashboards/3.0 Integrations.json",
+      "sha256": "7acce0f8b0df25d541359ee40c5b08a82fd30fabe6dab6aa0999ad56d1ff2612",
+      "tiles": 6,
+      "variables": []
+    },
+    {
+      "id": "logstash-3-0-processes",
+      "name": "3.0 Processes",
+      "track": "logstash",
+      "platform": "outsystems11",
+      "path": "logstash/dashboards/3.0 Processes.json",
+      "sha256": "480f2f0d16b34234b5818aa2d871440a9df12ba607bb00501d026271d10ecaf4",
+      "tiles": 3,
+      "variables": [
+        "Application",
+        "Environment",
+        "Status",
+        "ProcessName"
+      ]
+    },
+    {
+      "id": "logstash-4-0-request-performance",
+      "name": "4.0 Request performance",
+      "track": "logstash",
+      "platform": "outsystems11",
+      "path": "logstash/dashboards/4.0 Request performance.json",
+      "sha256": "2d48bd7cb7d38f68bd2ae9236bb5038466a959287c8d915590917cc50a85c019",
+      "tiles": 6,
+      "variables": [
+        "Application",
+        "Tenant",
+        "Environment"
+      ]
+    },
+    {
+      "id": "logstash-5-0-screen-session-health",
+      "name": "5.0 Screen Session Health",
+      "track": "logstash",
+      "platform": "outsystems11",
+      "path": "logstash/dashboards/5.0 Screen Session Health.json",
+      "sha256": "52983f59520f499e95d842aad8f8c22df68a6497ca2e5c10398a64cbd8193c55",
+      "tiles": 8,
+      "variables": [
+        "Application",
+        "Tenant",
+        "Environment"
+      ]
+    },
+    {
+      "id": "logstash-6-0-extensions-and-timers",
+      "name": "6.0 Extensions and Timers",
+      "track": "logstash",
+      "platform": "outsystems11",
+      "path": "logstash/dashboards/6.0 Extensions and Timers.json",
+      "sha256": "a6243d1804b0c819a4b8c8344e9646de2e6ebda6460226d265e8e484061a94fa",
+      "tiles": 7,
+      "variables": [
+        "Application",
+        "Tenant",
+        "Environment"
+      ]
+    },
+    {
+      "id": "logstash-7-0-mobile-requests",
+      "name": "7.0 Mobile Requests",
+      "track": "logstash",
+      "platform": "outsystems11",
+      "path": "logstash/dashboards/7.0 Mobile Requests.json",
+      "sha256": "2a620280afe290ab1dbd7da28dedcc02c38dc3153fce4f5e3bfefaf5cd8da94d",
+      "tiles": 6,
+      "variables": [
+        "Application",
+        "Tenant",
+        "Environment"
+      ]
+    },
+    {
+      "id": "shared-4-0-rum-overview",
+      "name": "4.0 RUM Overview",
+      "track": "shared",
+      "platform": "any",
+      "path": "shared/dashboards/4.0 RUM Overview.json",
+      "sha256": "9a68f9fd3b3c640a01ba10fa93d977b251f34600e775908eb5f9dd0b9a1b3de0",
+      "tiles": 18,
+      "variables": [
+        "AppName",
+        "KPI",
+        "Aggregate",
+        "TimeShift",
+        "ApdexThreshold"
+      ]
+    },
+    {
+      "id": "shared-outsystems-demo",
+      "name": "Outsystems DEMO",
+      "track": "shared",
+      "platform": "outsystems11",
+      "path": "shared/dashboards/Outsystems DEMO.json",
+      "sha256": "db16fd0291908baae1b6dfad10086c0577b69aa598ad1a631dcfe5431841ba89",
+      "tiles": 3,
+      "variables": []
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>OutSystemsDynatrace.Connector</RootNamespace>
+    <AssemblyName>DynatraceConnector</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="OutSystems.ExternalLibraries.SDK" Version="1.7.0" />
+    <PackageReference Include="Google.Protobuf" Version="3.37.1" />
+    <!-- Build-time only: generates the OTLP message classes from the vendored .proto files. -->
+    <PackageReference Include="Grpc.Tools" Version="2.86.0" PrivateAssets="All" />
+    <Protobuf Include="Protos/**/*.proto" ProtoRoot="Protos" GrpcServices="None" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DynatraceConnector.UnitTests" />
+  </ItemGroup>
+</Project>
