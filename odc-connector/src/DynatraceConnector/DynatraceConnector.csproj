@@ -14,6 +14,10 @@
     <Protobuf Include="Protos/**/*.proto" ProtoRoot="Protos" GrpcServices="None" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Forge icon. Resource name: OutSystemsDynatrace.Connector.Resources.icon.png (RootNamespace + folder + file). -->
+    <EmbeddedResource Include="Resources/icon.png" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="DynatraceConnector.UnitTests" />
   </ItemGroup>
 </Project>
