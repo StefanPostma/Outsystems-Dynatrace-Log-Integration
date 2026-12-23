@@ -25,7 +25,7 @@ The `.live.` form is the default for production tenants. Other tenant types use 
 
 ## Adding browser monitoring (RUM) with the least effort
 
-1. In Dynatrace, create a **Web** frontend with the **Agentless** method (Experience Vitals, New frontend) and copy the JavaScript tag's script URL.
+1. In Dynatrace, create a **Web** frontend with the **Agentless** method (Experience Vitals, New frontend) and copy the JavaScript tag's script URL. Use the `src` URL of the script that ends in `_complete.js`. It already carries the whole agent configuration (cross-origin trace headers, user-interaction capture, beacon address), so you do not need to copy the long inline `<script>` tag with its `data-dtconfig` attributes, and the setting takes only that one URL.
 2. Load that script once per page, as early as possible. The simplest way in ODC is a small block placed once in the app's layout that adds a `<script src="..." crossorigin="anonymous">` element to `document.head` when a setting holds the URL (guard it so it is added only once).
 3. Single-page route changes, browser calls to the server and JavaScript errors are captured by the script without further code.
 4. Frontend and server traces are not linked by Dynatrace on ODC (no OneAgent). See the limitations page for the route-and-time join.

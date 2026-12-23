@@ -12,7 +12,7 @@ Placeholders: `<SERVICE>` = the app's service name setting, `<FRONTEND>` = the D
 frontend name (`frontend.name`), `<RUN>` = the run id or trace id you want to inspect.
 
 ## 0. Preconditions
-- App published; endpoint, token and RUM script URL configured in ODC Portal.
+- App published; endpoint, token and RUM script URL configured in ODC Portal (only the URL ending in `_complete.js`, not the full inline script tag).
 - Dynatrace: an agentless Web frontend exists and RUM is enabled.
 - Open the app in a normal browser window with no tracker blocking.
 - Diagnostics screen: "Test connection" = success, RUM "dtrum present" = yes.
