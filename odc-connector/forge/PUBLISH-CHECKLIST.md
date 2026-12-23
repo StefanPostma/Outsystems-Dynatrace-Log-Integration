@@ -10,7 +10,7 @@ Status legend: [x] done, [ ] open, (owner) = needs a decision or action from the
 
 ## Blocking before submission
 - [x] Publisher: Vinceste IT, https://vinceste.nl; source link is the repository folder `odc-connector/` (set in the listing texts).
-- [ ] (owner) Licence decision, see `LICENSE-NOTE.md`. Add a `LICENSE` file in `odc-connector/`.
+- [x] Licence: GPL-3.0 (owner decision); `LICENSE` added in `odc-connector/`, see `LICENSE-NOTE.md`.
 - [ ] End-to-end validation on a real ODC app passed, see `../tests/e2e/RUM-TRACE-CORRELATION.md`.
       Record the outcome in `limitations.md` (what is verified, what is best effort).
 - [ ] Live test of `ImportDashboard` against the Dynatrace Document API with a token that has

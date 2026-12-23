@@ -1,11 +1,9 @@
-# Licence: decision needed from the repository owner
+# Licence
 
-No licence has been chosen for the connector. This file is a placeholder; do not publish to Forge until the owner decides.
+The connector is licensed under the **GNU General Public License v3.0** (GPL-3.0), the same licence as the rest of this repository. The full text is in `LICENSE` in this folder (a copy of the repository root `LICENSE`). The repository owner decided this.
 
-Facts to weigh:
-- The repository root currently carries the **GNU GPL v3** (`/LICENSE`). A Forge component is distributed as a compiled library that apps link against, which GPL-3.0 can make awkward for consumers. Decide whether `odc-connector/` gets its own licence.
+Notes for the Forge listing and for users:
+- GPL-3.0 applies to the connector library. Apps that call its server actions through ODC are separate works that do not link the library's code themselves; if you redistribute the library or a modified version, the GPL terms apply to that distribution.
 - Vendored OpenTelemetry `.proto` files are Apache-2.0 (see `src/DynatraceConnector/Protos/LICENSE`). Keep that notice with the package.
-- NuGet dependencies: `Google.Protobuf` (BSD-3-Clause) and `OutSystems.ExternalLibraries.SDK` (check its licence terms on NuGet).
-- Forge asks for a licence or terms statement on submission.
-
-Owner action: choose the licence, add a `LICENSE` file to `odc-connector/`, and update this note.
+- NuGet dependencies keep their own licences: `Google.Protobuf` (BSD-3-Clause) and `OutSystems.ExternalLibraries.SDK` (see its terms on NuGet).
+- Publisher: Vinceste IT, https://vinceste.nl.

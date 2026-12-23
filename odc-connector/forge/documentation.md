@@ -89,3 +89,7 @@ Data usually appears within a minute.
 ## Publisher and support
 
 Published by Vinceste IT, https://vinceste.nl. Source code, issue tracker and the end-to-end test runbook: https://github.com/StefanPostma/Outsystems-Dynatrace-Log-Integration (folder `odc-connector/`). Not an official OutSystems or Dynatrace product.
+
+## Licence
+
+GNU General Public License v3.0. See `LICENSE` in the `odc-connector/` folder of the repository.
