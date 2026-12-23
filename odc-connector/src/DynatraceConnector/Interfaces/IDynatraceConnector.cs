@@ -4,7 +4,8 @@ namespace OutSystemsDynatrace.Connector
 {
     [OSInterface(
         Name = "DynatraceConnector",
-        Description = "Sends logs, traces and metrics from ODC apps to Dynatrace over OpenTelemetry, and imports Dynatrace dashboards.")]
+        Description = "Sends logs, traces and metrics from ODC apps to Dynatrace over OpenTelemetry, and imports Dynatrace dashboards.",
+        IconResourceName = "OutSystemsDynatrace.Connector.Resources.icon.png")]
     public interface IDynatraceConnector
     {
         [OSAction(Description = "Creates a new W3C trace context. Pass its Traceparent as the traceparent header on outgoing calls.")]
