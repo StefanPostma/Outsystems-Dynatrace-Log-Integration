@@ -75,10 +75,16 @@ namespace OutSystemsDynatrace.Connector.Http
             var loopback = uri.IsLoopback;
             if (uri.Scheme == Uri.UriSchemeHttp && !loopback) { error = "Endpoint must use https (http is only accepted for localhost)."; return false; }
             if (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp) { error = "Endpoint must use https."; return false; }
+            if (!loopback && !IsDynatraceSaasHost(uri.Host)) { error = "Endpoint host is not a Dynatrace SaaS host (*.dynatrace.com or *.dynatracelabs.com). The token is only sent to Dynatrace hosts."; return false; }
+            if (!loopback && !uri.IsDefaultPort) { error = "Endpoint must use the default https port."; return false; }
             baseUrl = uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
             cleanToken = t;
             return true;
         }
+
+        /// <summary>The token is only ever sent to Dynatrace SaaS hosts, so a mistyped or hostile URL cannot collect it.</summary>
+        internal static bool IsDynatraceSaasHost(string host) =>
+            host.EndsWith(".dynatrace.com", StringComparison.OrdinalIgnoreCase) || host.EndsWith(".dynatracelabs.com", StringComparison.OrdinalIgnoreCase);
 
         // ---------- send ----------
 
@@ -174,10 +180,21 @@ namespace OutSystemsDynatrace.Connector.Http
                     retryable = IsRetryable(status);
                     failure = Describe(status, signal, url);
                 }
-                catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException or IOException)
+                catch (Exception ex) when (ex is TaskCanceledException or OperationCanceledException)
+                {
+                    // The request may already have been ingested: do not retry, so the batch is not stored twice.
+                    retryable = false;
+                    failure = "request timed out (not retried, the data may have been received)";
+                }
+                catch (Exception ex) when (ex is HttpRequestException or IOException)
                 {
                     retryable = true;
-                    failure = ex is HttpRequestException ? "network error" : "request timed out";
+                    failure = "network error";
+                }
+                catch (Exception ex)
+                {
+                    retryable = false;
+                    failure = $"unexpected error: {ex.GetType().Name}";
                 }
 
                 if (!retryable) return (false, status, 0, failure);
@@ -199,7 +216,7 @@ namespace OutSystemsDynatrace.Connector.Http
             return wait > _options.MaxWait ? _options.MaxWait : wait;
         }
 
-        internal static bool IsRetryable(int status) => status is 408 or 429 || status >= 500;
+        internal static bool IsRetryable(int status) => status == 429 || status >= 500;
 
         private static int ParseRejected(Signal signal, byte[] body)
         {

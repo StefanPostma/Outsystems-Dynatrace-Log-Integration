@@ -108,13 +108,40 @@ namespace OutSystemsDynatrace.Connector.UnitTests
         }
 
         [Fact]
-        public void Latest_without_release_falls_back_to_main_and_says_so()
+        public void Latest_without_release_fails_and_asks_for_explicit_main()
         {
             var r = Svc(Server(tag: null)).ListCatalog(null);
+            Assert.False(r.Success);
+            Assert.Contains("No release", r.Message);
+            Assert.Contains("main", r.Message);
+        }
+
+        [Fact]
+        public void Explicit_main_still_works_without_a_release()
+        {
+            var r = Svc(Server(tag: null)).ListCatalog("main");
             Assert.True(r.Success);
             Assert.Equal("main", r.ResolvedRef);
-            Assert.Contains("No release", r.Message);
         }
+
+        [Theory]
+        [InlineData("log-streaming/dashboards/x.json", true)]
+        [InlineData("dashboards/catalog.json", true)]
+        [InlineData("odc-connector/src/Evil.cs", false)]
+        [InlineData("log-streaming/dashboards/x.txt", false)]
+        [InlineData("../dashboards/x.json", false)]
+        public void Only_dashboard_json_paths_are_allowed(string path, bool ok) =>
+            Assert.Equal(ok, DashboardService.IsSafeRepoPath(path));
+
+        [Theory]
+        [InlineData("https://abc12345.apps.dynatrace.com", true)]
+        [InlineData("https://abc12345.sprint.apps.dynatracelabs.com", true)]
+        [InlineData("https://attacker.example", false)]
+        [InlineData("https://abc12345.apps.dynatrace.com.attacker.example", false)]
+        [InlineData("https://169.254.169.254", false)]
+        [InlineData("https://abc12345.apps.dynatrace.com:8443", false)]
+        public void Platform_url_must_be_a_dynatrace_host(string url, bool ok) =>
+            Assert.Equal(ok, DashboardService.TryNormalizePlatformUrl(url, out _, out _));
 
         [Fact]
         public void Explicit_ref_skips_release_lookup()

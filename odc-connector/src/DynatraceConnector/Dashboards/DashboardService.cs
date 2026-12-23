@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using OutSystemsDynatrace.Connector.Http;
 
 namespace OutSystemsDynatrace.Connector.Dashboards
 {
@@ -61,7 +62,9 @@ namespace OutSystemsDynatrace.Connector.Dashboards
         {
             if (string.IsNullOrWhiteSpace(path) || path.Length > 300 || path.StartsWith('/') || path.Contains('\\') || path.Contains(':')
                 || path.Contains('?') || path.Contains('#') || path.Contains('%') || path.Any(char.IsControl)) return false;
-            return path.Split('/').All(s => s.Length > 0 && s != "." && s != ".." && !s.StartsWith('.'));
+            var parts = path.Split('/');
+            return path.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && parts.Contains("dashboards")
+                && parts.All(s => s.Length > 0 && s != "." && s != ".." && !s.StartsWith('.'));
         }
 
         public static string DocumentIdFor(string catalogId) => DocumentIdPrefix + catalogId;
@@ -76,6 +79,10 @@ namespace OutSystemsDynatrace.Connector.Dashboards
             bool local = u.Host is "localhost" or "127.0.0.1" or "[::1]" or "::1";
             if (u.Scheme != Uri.UriSchemeHttps && !(local && u.Scheme == Uri.UriSchemeHttp))
             { error = "platformUrl must use https."; return false; }
+            if (!local && !OtlpSender.IsDynatraceSaasHost(u.Host))
+            { error = "platformUrl is not a Dynatrace SaaS host (*.dynatrace.com or *.dynatracelabs.com). The token is only sent to Dynatrace hosts."; return false; }
+            if (!local && !u.IsDefaultPort)
+            { error = "platformUrl must use the default https port."; return false; }
             if (u.Host.Contains(".live.", StringComparison.OrdinalIgnoreCase))
             { error = "platformUrl points at a classic '.live.' host. The Document API lives on the platform host: use https://<environment-id>.apps.dynatrace.com (replace '.live.dynatrace.com' with '.apps.dynatrace.com')."; return false; }
             if (!string.IsNullOrEmpty(u.UserInfo) || !string.IsNullOrEmpty(u.Query) || !string.IsNullOrEmpty(u.Fragment) || (u.AbsolutePath != "/" && u.AbsolutePath != ""))
@@ -144,7 +151,7 @@ namespace OutSystemsDynatrace.Connector.Dashboards
                 return (r, "");
             }
             var (status, body) = await GitHubGetAsync(new Uri($"https://api.github.com/repos/{_repository}/releases/latest"), MaxApiBytes, true, ct).ConfigureAwait(false);
-            if (status == HttpStatusCode.NotFound) return ("main", "No release has been published yet, so branch 'main' is used (not a reviewed release).");
+            if (status == HttpStatusCode.NotFound) throw new Fail("No release has been published yet. Pass gitRef \"main\" explicitly to use the unreleased branch.");
             if (status != HttpStatusCode.OK)
                 throw new Fail(status is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests
                     ? "GitHub refused the release lookup (rate limit?). Try again later or pass an explicit tag."
@@ -275,7 +282,7 @@ namespace OutSystemsDynatrace.Connector.Dashboards
                 var (name, _, _) = Inspect(f.Bytes, f.Entry.Name);   // must be a parseable dashboard before we send it
                 return UpsertAsync(baseUri, token.Trim(), f, name, cts.Token).GetAwaiter().GetResult();
             }
-            catch (Fail f) { return new ImportOutcome(false, "none", "", resolved, !f.Checksum, Scrub(f.Message, token)); }
+            catch (Fail f) { return new ImportOutcome(false, "none", "", resolved, !f.Checksum, Scrub(f.Message, token?.Trim())); }
         }, ex => new ImportOutcome(false, "none", "", "", true, ex));
 
         internal static string BuildDescription(Entry e, string gitRef)

@@ -397,5 +397,25 @@ namespace OutSystemsDynatrace.Connector.UnitTests
             var l = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
             l.Start(); var p = ((IPEndPoint)l.LocalEndpoint).Port; l.Stop(); return p;
         }
+
+        [Theory]
+        [InlineData("https://abc12345.live.dynatrace.com/api/v2/otlp", true)]
+        [InlineData("https://abc12345.sprint.dynatracelabs.com/api/v2/otlp", true)]
+        [InlineData("http://127.0.0.1:4318", true)]
+        [InlineData("https://attacker.example/api/v2/otlp", false)]
+        [InlineData("https://abc12345.live.dynatrace.com.attacker.example/api/v2/otlp", false)]
+        [InlineData("https://169.254.169.254/latest", false)]
+        [InlineData("https://abc12345.live.dynatrace.com:8443/api/v2/otlp", false)]
+        public void Token_is_only_sent_to_dynatrace_hosts(string endpoint, bool ok) =>
+            Assert.Equal(ok, OtlpSender.TryValidate(endpoint, "dt0s16.AAAA.BBBB", out _, out _, out _));
+
+        [Fact]
+        public void Retry_policy_retries_429_and_5xx_but_not_408()
+        {
+            Assert.True(OtlpSender.IsRetryable(429));
+            Assert.True(OtlpSender.IsRetryable(503));
+            Assert.False(OtlpSender.IsRetryable(408));
+            Assert.False(OtlpSender.IsRetryable(400));
+        }
     }
 }
